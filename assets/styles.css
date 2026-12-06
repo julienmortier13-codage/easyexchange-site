@@ -976,7 +976,7 @@ button.me-av:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
 .avc-box{background:#fff;border-radius:24px;padding:24px;width:min(340px,100%);text-align:center;box-shadow:0 30px 80px -20px rgba(13,46,82,.5)}
 .avc-box .h3{margin:0 0 4px}.avc-box .muted{margin:0 0 16px;font-size:14px}
 .avc-view{width:260px;height:260px;margin:0 auto;border-radius:50%;overflow:hidden;background:var(--sky-50);box-shadow:0 0 0 4px var(--sky-100);touch-action:none}
-.avc-view canvas{width:260px;height:260px;display:block;cursor:grab}.avc-view canvas:active{cursor:grabbing}
+.avc-view canvas{width:260px;height:260px;display:block;cursor:grab;touch-action:none}.avc-view canvas:active{cursor:grabbing}
 .avc-zoom{display:flex;align-items:center;gap:10px;margin:18px 4px 4px;font-weight:700;color:var(--mute)}
 .avc-zoom input{flex:1;accent-color:var(--blue-600)}
 .avc-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
@@ -1180,3 +1180,7 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .search-btn .t,.search-btn kbd{display:none}
 @media(max-width:1180px){.nav{display:none}.burger{display:grid}.hdr-actions{margin-left:auto}.hdr-cta{display:none}}
 .ftr .grid>*{min-width:0}.ftr li a{overflow-wrap:anywhere}
+/* en-tête des petits téléphones : tout tient dans la largeur, logo et photo de profil jamais coupés
+   (Instagram reste accessible dans le menu) */
+@media(max-width:420px){.hdr .wrap{gap:10px}.hdr .brand{min-width:0;flex:0 1 auto}.hdr .brand svg{flex:none}.hdr-actions{gap:6px;margin-left:auto}.hdr-actions .ig-btn{display:none}}
+@media(max-width:340px){.hdr .brand{font-size:15px;gap:5px}.hdr .brand svg{width:28px}.hdr-actions{gap:4px}.search-btn,.acc-btn{width:34px;height:34px}.burger{width:36px;height:36px}}

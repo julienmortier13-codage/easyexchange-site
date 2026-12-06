@@ -110,7 +110,7 @@
   function cropper(im, url) {
     const S = 260, ov = mk('div', 'avc'), box = mk('div', 'avc-box');
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Cadrer ma photo');
-    box.innerHTML = '<h2 class="h3">Cadre ta photo</h2><p class="muted">Glisse pour placer ton visage, zoome avec le curseur.</p>'
+    box.innerHTML = '<h2 class="h3">Cadre ta photo</h2><p class="muted">Glisse pour placer ton visage. Pour zoomer : pince avec deux doigts ou utilise le curseur.</p>'
       + '<div class="avc-view"><canvas width="' + S * 2 + '" height="' + S * 2 + '"></canvas></div>'
       + '<label class="avc-zoom"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></label>'
       + '<div class="avc-acts"><button type="button" class="btn btn-ghost btn-sm" data-c="no">Annuler</button><button type="button" class="btn btn-primary btn-sm" data-c="ok">Enregistrer</button></div>';
@@ -121,12 +121,24 @@
     const clamp = () => { const w = im.naturalWidth * base * z, h = im.naturalHeight * base * z; const mx = (w - S) / 2, my = (h - S) / 2; x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); };
     const draw = () => { clamp(); const w = im.naturalWidth * base * z, h = im.naturalHeight * base * z; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, S, S); g.drawImage(im, S / 2 - w / 2 + x, S / 2 - h / 2 + y, w, h); };
     draw();
-    let drag = null;
-    cv.addEventListener('pointerdown', e => { drag = {x: e.clientX - x, y: e.clientY - y}; cv.setPointerCapture(e.pointerId); });
-    cv.addEventListener('pointermove', e => { if (!drag) return; x = e.clientX - drag.x; y = e.clientY - drag.y; draw(); });
-    cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('pointercancel', () => drag = null);
-    cv.addEventListener('wheel', e => { e.preventDefault(); z = Math.max(1, Math.min(4, z * (e.deltaY < 0 ? 1.06 : 0.94))); zr.value = z; draw(); }, {passive: false});
-    zr.addEventListener('input', () => { z = +zr.value; draw(); });
+    // glisser à un doigt (ou souris), pincer à deux doigts pour zoomer autour du point pincé
+    const pts = new Map(); let g0 = null;
+    const loc = e => { const r = cv.getBoundingClientRect(), k = S / r.width; return {x: (e.clientX - r.left) * k - S / 2, y: (e.clientY - r.top) * k - S / 2}; };
+    const zoomAt = (nz, p) => { nz = Math.max(1, Math.min(4, nz)); x = p.x - (p.x - x) * nz / z; y = p.y - (p.y - y) * nz / z; z = nz; zr.value = z; };
+    const start = () => { const a = [...pts.values()];
+      if (a.length >= 2) { const m = {x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2}; g0 = {d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, z, m}; }
+      else if (a.length === 1) g0 = {p: a[0]}; else g0 = null; };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, loc(e)); start(); });
+    cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId) || !g0) return; pts.set(e.pointerId, loc(e)); const a = [...pts.values()];
+      if (a.length >= 2 && g0.d) { const m = {x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2}, d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+        x += m.x - g0.m.x; y += m.y - g0.m.y; zoomAt(g0.z * d / g0.d, m); g0.m = m; g0.z = z; g0.d = d; }
+      else if (a.length === 1 && g0.p) { x += a[0].x - g0.p.x; y += a[0].y - g0.p.y; g0.p = a[0]; }
+      draw(); });
+    const end = e => { pts.delete(e.pointerId); start(); };
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    ['gesturestart', 'gesturechange'].forEach(t => cv.addEventListener(t, e => e.preventDefault()));   // Safari iOS : pas de zoom de la page pendant le pincement
+    cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(z * (e.deltaY < 0 ? 1.06 : 0.94), loc(e)); draw(); }, {passive: false});
+    zr.addEventListener('input', () => { zoomAt(+zr.value, {x: 0, y: 0}); draw(); });
     const close = () => { ov.remove(); document.documentElement.classList.remove('avc-open'); URL.revokeObjectURL(url); document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
