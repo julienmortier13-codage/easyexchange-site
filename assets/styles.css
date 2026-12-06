@@ -960,7 +960,7 @@ input[type=date].fq-in:disabled{opacity:.5}
 .me-contact-note{font-size:13.5px;margin:-4px 0 10px}
 .me-card p.me-contact-note{font-size:13.5px;line-height:1.45;margin:-4px 0 12px}
 /* photo de profil */
-.has-photo{background-size:cover!important;background-position:center!important;color:transparent!important;font-size:0!important}
+.has-photo{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-origin:border-box!important;color:transparent!important;font-size:0!important}
 .acc-btn.on.has-photo{background-color:var(--sky-100)}
 .me-avw{position:relative;flex:none}
 button.me-av{border:0;padding:0;cursor:pointer;transition:transform .2s var(--spring),box-shadow .2s}
@@ -1184,3 +1184,6 @@ html.avc-open,html.avc-open body{overflow:hidden}
    (Instagram reste accessible dans le menu) */
 @media(max-width:420px){.hdr .wrap{gap:10px}.hdr .brand{min-width:0;flex:0 1 auto}.hdr .brand svg{flex:none}.hdr-actions{gap:6px;margin-left:auto}.hdr-actions .ig-btn{display:none}}
 @media(max-width:340px){.hdr .brand{font-size:15px;gap:5px}.hdr .brand svg{width:28px}.hdr-actions{gap:4px}.search-btn,.acc-btn{width:34px;height:34px}.burger{width:36px;height:36px}}
+
+/* logo : proportions fixées (Safari coupait le bas du « e » avec height:auto sur un SVG sans dimensions) */
+.brand svg{aspect-ratio:2409/1473;height:auto;flex:none;overflow:visible}
