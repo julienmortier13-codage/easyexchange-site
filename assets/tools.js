@@ -29,9 +29,9 @@ function aggregate(rows){
   return out;
 }
 function build(stats){
-  UNIS = LISTE.map(([pays, raw, temo, nom, fac, turl, iso2, cslug]) => {
+  UNIS = LISTE.map(([pays, raw, temo, nom, fac, turl, iso2, cslug, cname, ini, logo]) => {
     const p = PAYS[pays], s = stats[raw], e = EST[raw];
-    return {raw, nom, fac, pays, disp: p.disp, zone: p.zone, code: p.code, iso2, cslug, turl, langue: p.langue, climat: p.climat, dep: p.dep, temo,
+    return {raw, nom, fac, pays, cname, ini, logo, disp: p.disp, zone: p.zone, code: p.code, iso2, cslug, turl, langue: p.langue, climat: p.climat, dep: p.dep, temo,
       notes: s ? s.notes : e ? e.notes : null, est: !s && !!e, nEst: e ? e.n : 0, budget: s && s.budgetReel ? s.budgetReel : p.budget, budgetReel: !!(s && s.budgetReel),
       anglais: s && s.anglaisReel ? s.anglaisReel : p.anglais, charge: s ? s.charge : '–', n: s ? s.nForm : 0};
   });
@@ -51,8 +51,15 @@ function card(u){
     ${notes}
     <div class="chips">${u.temo ? `<span class="pill t">${u.temo} témoignage${u.temo > 1 ? 's' : ''}</span>` : ''}<span class="pill">~${u.budget} €/mois${u.budgetReel ? '' : ' (estim.)'}</span><span class="pill">${esc(angTxt(u.anglais))}</span></div>
     ${u.turl ? `<a class="link" href="${href(u.turl)}">Lire le témoignage <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>` : `<a class="link" href="${FORM}" target="_blank" rel="noopener">Tu y es allé ? Donne ta note <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`}
-    <label class="ck"><input type="checkbox" data-n="${esc(u.raw)}" ${picked.includes(u.raw) ? 'checked' : ''}> Comparer</label>
+    <div class="utk-foot"><label class="ck"><input type="checkbox" data-n="${esc(u.raw)}" ${picked.includes(u.raw) ? 'checked' : ''}> Comparer</label>${favBtn(u)}</div>
   </article>`;
+}
+// cœur favori : même format que les cœurs des pages pays et témoignages (géré par app.js)
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.8 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.6 3.3 4.3 6.7-1.8 4.7-9.3 9.3-9.3 9.3z"/></svg>';
+function favBtn(u) {
+  const on = !!(window.EE && EE.favs && EE.favs.read().some(f => f.id === u.raw));
+  const d = JSON.stringify({id: u.raw, n: u.nom, c: u.cname, h: u.turl || ('destinations/' + u.cslug + '/'), l: u.logo, i: u.ini});
+  return `<button type="button" class="fav utk-fav${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${on ? 'Retirer ' : 'Ajouter '}${esc(u.nom)}${on ? ' de mes favoris' : ' à mes favoris'}" title="${on ? 'Retirer des favoris' : 'Ajouter aux favoris'}" data-fav="${esc(d)}">${HEART}</button>`;
 }
 function filtered(){
   const q = $('t-q').value.trim().toLowerCase(), z = $('t-zone').value, p = $('t-pays').value, s = $('t-sort').value, only = $('t-temo').checked;

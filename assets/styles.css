@@ -433,6 +433,9 @@ h1,h2,h3,h4{margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
 .utk .chips{gap:6px}
 .utk .ck{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-weight:700;font-size:14px;cursor:pointer}
 .utk .ck input{width:20px;height:20px;accent-color:var(--blue)}
+.utk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
+.utk-foot .ck{margin-top:0;padding-top:0;border-top:0;flex:1}
+.utk-fav{width:36px;height:36px}
 .utk.picked{box-shadow:0 0 0 2px var(--blue),var(--shadow-lg)}
 .stars{position:relative;display:inline-block;color:#e2e8f0;letter-spacing:2px;font-size:16px;line-height:1}
 .stars span{position:absolute;left:0;top:0;overflow:hidden;color:var(--gold);white-space:nowrap}
