@@ -29,17 +29,28 @@ function aggregate(rows){
   return out;
 }
 function build(stats){
-  UNIS = LISTE.map(([pays, raw, temo, nom, fac, turl, iso2, cslug, cname, ini, logo]) => {
+  UNIS = LISTE.map(([pays, raw, temo, nom, fac, turl, iso2, cslug, cname, ini, logo, rc]) => {
+    const a = rc && rc.a || [], ft = rc && rc.ft || [], qs = rc && rc.qs || 0, triple = a.length === 3;
     const p = PAYS[pays], s = stats[raw], e = EST[raw];
     return {raw, nom, fac, pays, cname, ini, logo, disp: p.disp, zone: p.zone, code: p.code, iso2, cslug, turl, langue: p.langue, climat: p.climat, dep: p.dep, temo,
       notes: s ? s.notes : e ? e.notes : null, est: !s && !!e, nEst: e ? e.n : 0, budget: s && s.budgetReel ? s.budgetReel : p.budget, budgetReel: !!(s && s.budgetReel),
       anglais: s && s.anglaisReel ? s.anglaisReel : p.anglais, charge: s ? s.charge : '–', n: s ? s.nForm : 0,
-      rent: p.rent, car: p.car, sec: p.sec, km: p.km};
+      rent: p.rent, sec: p.sec, km: p.km, acc: a, triple, ft, qs,
+      car: triple || ft.length || qs ? 3 : a.length >= 2 ? 2.5 : a.length ? 2 : 1};   // valeur pour le CV, d'après les labels réels
   });
 }
 const stars = v => `<span class="stars" role="img" aria-label="${v.toFixed(1)} sur 5">★★★★★<span style="width:${v / 5 * 100}%">★★★★★</span></span>`;
 const angTxt = a => ['', 'Langue locale indispensable', 'Bases de la langue locale utiles', 'Anglais dans la plupart des cas', 'Anglais partout'][a] || '–';
 const g = u => u.notes && u.notes.globale ? u.notes.globale : 0;
+function recoBadges(u){
+  if (!u.acc.length && !u.ft.length && !u.qs) return '';
+  const b = [];
+  if (u.triple) b.push(`<span class="rco rco-3" title="Accréditée AACSB, EQUIS et AMBA">Triple couronne</span>`);
+  else if (u.acc.length) b.push(`<span class="rco" title="Accréditation internationale de l'école de commerce">${u.acc.join(' · ')}</span>`);
+  if (u.ft.length) b.push(`<span class="rco rco-ft" title="${u.ft.map(([k, r]) => `FT ${k === 'MiM' ? 'Masters in Management' : 'Global MBA'} 2026 : ${r}e mondial`).join(' ; ')}">FT ${u.ft.map(([k, r]) => `${k} #${r}`).join(' · ')}</span>`);
+  if (u.qs) b.push(`<span class="rco rco-qs" title="QS 2026, Business &amp; Management Studies : ${u.qs}e mondial">QS gestion #${u.qs}</span>`);
+  return `<div class="rco-row">${b.join('')}</div>`;
+}
 function card(u){
   const notes = g(u)
     ? `<div>${stars(u.notes.globale)} <b>${u.notes.globale.toFixed(1)}</b> <span class="muted">· ${u.est ? `estimée d'après ${u.nEst} témoignage${u.nEst > 1 ? 's' : ''}` : `${u.n} note${u.n > 1 ? 's' : ''}`}</span></div>
@@ -49,6 +60,7 @@ function card(u){
     ${useQuiz && quizDone() ? `<span class="qmatch" title="D'après tes réponses au quiz">${quizFit(u)}%<small>pour toi</small></span>` : ''}
     <div class="top"><img class="flag" src="${ROOT}assets/flags/${u.iso2}.svg" alt="">${esc(u.disp)} · ${esc(u.zone)}</div>
     <div><h3>${esc(u.nom)}</h3>${u.fac ? `<div class="muted" style="font-size:13px;margin-top:2px">${esc(u.fac)}</div>` : ''}</div>
+    ${recoBadges(u)}
     ${notes}
     <div class="chips">${u.temo ? `<span class="pill t">${u.temo} témoignage${u.temo > 1 ? 's' : ''}</span>` : ''}<span class="pill">~${u.budget} €/mois${u.budgetReel ? '' : ' (estim.)'}</span><span class="pill">${esc(angTxt(u.anglais))}</span></div>
     ${u.turl ? `<a class="link" href="${href(u.turl)}">Lire le témoignage <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>` : `<a class="link" href="${FORM}" target="_blank" rel="noopener">Tu y es allé ? Donne ta note <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`}
@@ -78,7 +90,7 @@ const EU = new Set(['Allemagne', 'Autriche', 'Belgique', 'Chypre', 'Croatie', 'D
 const NOVISA = new Set([...EU, 'Norvège', 'Suisse']);            // UE + EEE + Suisse : pas de visa étudiant pour un Français
 const ERASMUS = new Set([...EU, 'Norvège', 'Turquie']);         // pays du programme Erasmus+
 const NOTE_K = [['globale', 'Note globale'], ['cours', 'Cours et profs'], ['campus', 'Campus'], ['accueil', 'Accueil'], ['logement', 'Logement'], ['ville', 'Vie en ville']];
-const F0 = () => ({n: {globale: 0, cours: 0, campus: 0, accueil: 0, logement: 0, ville: 0}, noted: false, budget: 2000, rent: 1100, langue: [], anglais: 0, climat: [], dep: [], sec: 0, km: 19000, car: 0, novisa: false, erasmus: false, temo: 0, fav: false});
+const F0 = () => ({n: {globale: 0, cours: 0, campus: 0, accueil: 0, logement: 0, ville: 0}, noted: false, budget: 2000, rent: 1100, langue: [], anglais: 0, climat: [], dep: [], sec: 0, km: 19000, acc: false, triple: false, ft: false, qs: false, novisa: false, erasmus: false, temo: 0, fav: false});
 let F = F0();
 try { const sv = JSON.parse(localStorage.getItem('ee-filtres')); if (sv) F = Object.assign(F0(), sv, {n: Object.assign(F0().n, sv.n || {})}); } catch (_) {}
 const saveF = () => { try { localStorage.setItem('ee-filtres', JSON.stringify(F)); } catch (_) {} };
@@ -95,7 +107,10 @@ function passF(u){
   if (F.dep.length && !F.dep.includes(String(u.dep))) return false;
   if (F.sec && u.sec < F.sec) return false;
   if (F.km < 19000 && u.km > F.km) return false;
-  if (F.car && u.car < F.car) return false;
+  if (F.acc && !u.acc.length) return false;
+  if (F.triple && !u.triple) return false;
+  if (F.ft && !u.ft.length) return false;
+  if (F.qs && !u.qs) return false;
   if (F.novisa && !NOVISA.has(u.pays)) return false;
   if (F.erasmus && !ERASMUS.has(u.pays)) return false;
   if (F.temo && u.temo < F.temo) return false;
@@ -115,7 +130,10 @@ function activeF(){   // [libellé, fonction pour retirer]
   const DP = {1: 'Proche de la France', 2: 'Dépaysant', 3: 'Grand saut'}; F.dep.forEach(v => L(DP[v], () => F.dep = F.dep.filter(x => x !== v)));
   if (F.sec) L(F.sec === 3 ? 'Très tranquille' : 'Tranquille', () => F.sec = 0);
   if (F.km < 19000) L(`≤ ${Math.round(F.km).toLocaleString('fr-FR')} km`, () => F.km = 19000);
-  if (F.car) L(F.car === 3 ? 'CV : très recherché' : 'CV : bon atout', () => F.car = 0);
+  if (F.acc) L('Accréditée', () => F.acc = false);
+  if (F.triple) L('Triple couronne', () => F.triple = false);
+  if (F.ft) L('Classée FT', () => F.ft = false);
+  if (F.qs) L('Top 100 QS', () => F.qs = false);
   if (F.novisa) L('Sans visa', () => F.novisa = false);
   if (F.erasmus) L('Erasmus+', () => F.erasmus = false);
   if (F.temo) L(`≥ ${F.temo} témoignage${F.temo > 1 ? 's' : ''}`, () => F.temo = 0);
@@ -236,7 +254,7 @@ function renderCompare(scroll){
   const vsSep = '<span class="vs-vs" aria-hidden="true">VS</span>';
   const head = us.map((u, j) => vsCard(u, j, match[j], wins[j], j === lead, quiz[j], crit[j])).join(vsSep) + (us.length < 3 ? vsSep + `<div class="vs-add"><span>+</span><label class="sr" for="vs-q">Ajouter une université</label><input id="vs-q" placeholder="Ajouter une université…" autocomplete="off"><div class="vs-sug"></div></div>` : '');
   const bars = rows.filter(r => r.vs.some(v => v != null)).map(r => `<div class="vs-row${prio.has(r.k) ? ' hot' : ''}"><div class="vs-l">${r.l}</div><div class="vs-bars">${r.vs.map((v, j) => `<div class="vs-b${v != null && v === r.best ? ' win' : ''}" style="--c:${VS_COL[j]};--w:${r.scores[j] == null ? 0 : Math.max(4, r.scores[j] * 100)}%"><span class="vs-trk"><i></i></span><span class="vs-v">${v == null ? '–' : esc(String(r.fmt(v)))}${v != null && v === r.best ? ' <em aria-label="meilleur">★</em>' : ''}</span></div>`).join('')}</div></div>`).join('');
-  const info = [['Langue', u => ({fr: 'Français', en: 'Anglais', es: 'Espagnol', autre: 'Langue locale'})[u.langue] || '–'], ['Climat', u => ({soleil: 'Plutôt ensoleillé', saisons: 'De vraies saisons'})[u.climat] || '–'], ['Charge de travail', u => u.charge], ['Source des notes', u => u.est ? `Estimée (${u.nEst} témoignage${u.nEst > 1 ? 's' : ''})` : u.n ? `${u.n} réponse${u.n > 1 ? 's' : ''}` : 'Pas encore notée']];
+  const info = [['Langue', u => ({fr: 'Français', en: 'Anglais', es: 'Espagnol', autre: 'Langue locale'})[u.langue] || '–'], ['Climat', u => ({soleil: 'Plutôt ensoleillé', saisons: 'De vraies saisons'})[u.climat] || '–'], ['Accréditations', u => u.triple ? 'Triple couronne' : u.acc.join(', ') || 'Aucune'], ['Classements', u => [...u.ft.map(([k, r]) => `FT ${k} #${r}`), u.qs ? `QS gestion #${u.qs}` : ''].filter(Boolean).join(' · ') || '–'], ['Charge de travail', u => u.charge], ['Source des notes', u => u.est ? `Estimée (${u.nEst} témoignage${u.nEst > 1 ? 's' : ''})` : u.n ? `${u.n} réponse${u.n > 1 ? 's' : ''}` : 'Pas encore notée']];
   const infoRows = info.filter(([l, f]) => us.some(u => { const v = f(u); return v && v !== '–'; }));
   $('t-cmp').innerHTML = `<section class="vs" aria-label="Comparaison">
     <div class="vs-top"><h2 class="h2">Le face-à-face</h2><p class="muted">Le pourcentage montre à quel point chaque université te correspond, d'après tes priorités${useQuiz && quizDone() ? ' et tes réponses au quiz' : ''}.</p></div>
@@ -315,7 +333,7 @@ const quizDone = () => step >= QS.length && Object.keys(ans).length >= QS.length
 // adéquation d'une université avec les réponses (même calcul que les résultats du quiz, au niveau du pays + avis de l'université)
 function quizFit(u) {
   if (!quizDone()) return null;
-  const p = {...PAYS[u.pays], temo: u.temo + u.n};
+  const p = {...PAYS[u.pays], temo: u.temo + u.n, car: u.car};
   let s = 0, t = 0; QS.forEach(q => { const v = sub(p, q.k, ans[q.k]); if (v == null || isNaN(v)) return; s += v * q.w; t += q.w; });
   return t ? Math.round(s / t * 100) : null;
 }
@@ -347,7 +365,7 @@ function sub(p, k, v){
   if (k === 'temo') return v === 'non' ? 1 : Math.min(1, p.temo / 4);
 }
 function paysStats(){
-  const s = {}; UNIS.forEach(u => { const p = s[u.pays] = s[u.pays] || {...PAYS[u.pays], pays: u.pays, iso2: u.iso2, cslug: u.cslug, temo: 0, unis: [], budgets: []}; p.temo += u.temo + u.n; p.unis.push(u); if (u.budgetReel) p.budgets.push(u.budget); });
+  const s = {}; UNIS.forEach(u => { const p = s[u.pays] = s[u.pays] || {...PAYS[u.pays], pays: u.pays, iso2: u.iso2, cslug: u.cslug, temo: 0, unis: [], budgets: []}; p.temo += u.temo + u.n; p.unis.push(u); p.car = Math.max(p.car || 1, u.car); if (u.budgetReel) p.budgets.push(u.budget); });
   Object.values(s).forEach(p => { if (p.budgets.length) p.budget = Math.round(p.budgets.reduce((a, b) => a + b, 0) / p.budgets.length); }); return Object.values(s);
 }
 function renderQuiz(){
