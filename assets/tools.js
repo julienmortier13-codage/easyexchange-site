@@ -33,7 +33,8 @@ function build(stats){
     const p = PAYS[pays], s = stats[raw], e = EST[raw];
     return {raw, nom, fac, pays, cname, ini, logo, disp: p.disp, zone: p.zone, code: p.code, iso2, cslug, turl, langue: p.langue, climat: p.climat, dep: p.dep, temo,
       notes: s ? s.notes : e ? e.notes : null, est: !s && !!e, nEst: e ? e.n : 0, budget: s && s.budgetReel ? s.budgetReel : p.budget, budgetReel: !!(s && s.budgetReel),
-      anglais: s && s.anglaisReel ? s.anglaisReel : p.anglais, charge: s ? s.charge : '–', n: s ? s.nForm : 0};
+      anglais: s && s.anglaisReel ? s.anglaisReel : p.anglais, charge: s ? s.charge : '–', n: s ? s.nForm : 0,
+      rent: p.rent, car: p.car, sec: p.sec, km: p.km};
   });
 }
 const stars = v => `<span class="stars" role="img" aria-label="${v.toFixed(1)} sur 5">★★★★★<span style="width:${v / 5 * 100}%">★★★★★</span></span>`;
@@ -63,14 +64,103 @@ function favBtn(u) {
 }
 function filtered(){
   const q = $('t-q').value.trim().toLowerCase(), z = $('t-zone').value, p = $('t-pays').value, s = $('t-sort').value, only = $('t-temo').checked;
-  return UNIS.filter(u => (!z || u.zone === z) && (!p || u.pays === p) && (!only || u.temo || g(u)) && (!q || (u.nom + ' ' + u.raw + ' ' + u.disp).toLowerCase().includes(q)))
+  return UNIS.filter(u => (!z || u.zone === z) && (!p || u.pays === p) && (!only || u.temo || g(u)) && (!q || (u.nom + ' ' + u.raw + ' ' + u.disp).toLowerCase().includes(q)) && passF(u))
     .sort({moi: (a, b) => (quizFit(b) || 0) - (quizFit(a) || 0) || b.temo - a.temo, temo: (a, b) => (b.temo + b.n) - (a.temo + a.n) || g(b) - g(a), globale: (a, b) => g(b) - g(a) || b.temo - a.temo, budget: (a, b) => a.budget - b.budget, az: (a, b) => a.nom.localeCompare(b.nom)}[s]);
 }
 function renderGrid(){
   const l = filtered();
   $('t-count').textContent = l.length + ' université' + (l.length > 1 ? 's' : '') + (l.length > shown ? ` · ${shown} affichées` : '');
-  $('t-grid').innerHTML = l.length ? l.slice(0, shown).map(card).join('') : '<p class="empty">Aucune université ne correspond. Essaie un autre mot ou un autre pays.</p>';
+  $('t-grid').innerHTML = l.length ? l.slice(0, shown).map(card).join('') : `<p class="empty">Aucune université ne correspond à tous ces critères.${activeF().length ? ' Retire un filtre ou deux pour élargir la recherche.' : ' Essaie un autre mot ou un autre pays.'}</p>`;
   $('t-more').hidden = l.length <= shown;
+}
+// ---------- filtres avancés (préfixe flt-) ----------
+const EU = new Set(['Allemagne', 'Autriche', 'Belgique', 'Chypre', 'Croatie', 'Danemark', 'Espagne', 'Estonie', 'Finlande', 'Grèce', 'Hongrie', 'Irlande', 'Italie', 'Lettonie', 'Lituanie', 'Pays-Bas', 'Pologne', 'Portugal', 'Roumanie', 'Slovénie', 'Suède', 'Tchéquie']);
+const NOVISA = new Set([...EU, 'Norvège', 'Suisse']);            // UE + EEE + Suisse : pas de visa étudiant pour un Français
+const ERASMUS = new Set([...EU, 'Norvège', 'Turquie']);         // pays du programme Erasmus+
+const NOTE_K = [['globale', 'Note globale'], ['cours', 'Cours et profs'], ['campus', 'Campus'], ['accueil', 'Accueil'], ['logement', 'Logement'], ['ville', 'Vie en ville']];
+const F0 = () => ({n: {globale: 0, cours: 0, campus: 0, accueil: 0, logement: 0, ville: 0}, noted: false, budget: 2000, rent: 1100, langue: [], anglais: 0, climat: [], dep: [], sec: 0, km: 19000, car: 0, novisa: false, erasmus: false, temo: 0, fav: false});
+let F = F0();
+try { const sv = JSON.parse(localStorage.getItem('ee-filtres')); if (sv) F = Object.assign(F0(), sv, {n: Object.assign(F0().n, sv.n || {})}); } catch (_) {}
+const saveF = () => { try { localStorage.setItem('ee-filtres', JSON.stringify(F)); } catch (_) {} };
+const favIds = () => new Set(window.EE && EE.favs ? EE.favs.read().map(f => f.id) : []);
+function passF(u){
+  const nk = Object.keys(F.n).filter(k => F.n[k] > 0);
+  if ((F.noted || nk.length) && !g(u)) return false;
+  if (nk.some(k => (u.notes[k] || 0) < F.n[k])) return false;
+  if (F.budget < 2000 && u.budget > F.budget) return false;
+  if (F.rent < 1100 && u.rent > F.rent) return false;
+  if (F.langue.length && !F.langue.includes(u.langue)) return false;
+  if (F.anglais && u.anglais < F.anglais) return false;
+  if (F.climat.length && !F.climat.includes(u.climat)) return false;
+  if (F.dep.length && !F.dep.includes(String(u.dep))) return false;
+  if (F.sec && u.sec < F.sec) return false;
+  if (F.km < 19000 && u.km > F.km) return false;
+  if (F.car && u.car < F.car) return false;
+  if (F.novisa && !NOVISA.has(u.pays)) return false;
+  if (F.erasmus && !ERASMUS.has(u.pays)) return false;
+  if (F.temo && u.temo < F.temo) return false;
+  if (F.fav && !favIds().has(u.raw)) return false;
+  return true;
+}
+const OUT = {budget: v => v >= 2000 ? 'peu importe' : `${v} € max`, rent: v => v >= 1100 ? 'peu importe' : `${v} € max`, km: v => v >= 19000 ? 'peu importe' : `${Math.round(v).toLocaleString('fr-FR')} km max (~${Math.max(1, Math.round(v / 800 + 1))} h de vol)`, temo: v => v ? `${v} témoignage${v > 1 ? 's' : ''}` : 'peu importe'};
+function activeF(){   // [libellé, fonction pour retirer]
+  const a = [], L = (t, f) => a.push([t, f]);
+  NOTE_K.forEach(([k, l]) => F.n[k] && L(`${l} ≥ ${F.n[k].toLocaleString('fr-FR')}`, () => F.n[k] = 0));
+  if (F.noted) L('Notées', () => F.noted = false);
+  if (F.budget < 2000) L(`Budget ≤ ${F.budget} €`, () => F.budget = 2000);
+  if (F.rent < 1100) L(`Loyer ≤ ${F.rent} €`, () => F.rent = 1100);
+  const LG = {en: 'Anglais', es: 'Espagnol', fr: 'Français', autre: 'Autre langue'}; F.langue.forEach(v => L(LG[v], () => F.langue = F.langue.filter(x => x !== v)));
+  if (F.anglais) L(F.anglais === 4 ? 'Anglais partout' : 'Anglais la plupart du temps', () => F.anglais = 0);
+  const CL = {soleil: 'Soleil', saisons: 'Saisons'}; F.climat.forEach(v => L(CL[v], () => F.climat = F.climat.filter(x => x !== v)));
+  const DP = {1: 'Proche de la France', 2: 'Dépaysant', 3: 'Grand saut'}; F.dep.forEach(v => L(DP[v], () => F.dep = F.dep.filter(x => x !== v)));
+  if (F.sec) L(F.sec === 3 ? 'Très tranquille' : 'Tranquille', () => F.sec = 0);
+  if (F.km < 19000) L(`≤ ${Math.round(F.km).toLocaleString('fr-FR')} km`, () => F.km = 19000);
+  if (F.car) L(F.car === 3 ? 'CV : très recherché' : 'CV : bon atout', () => F.car = 0);
+  if (F.novisa) L('Sans visa', () => F.novisa = false);
+  if (F.erasmus) L('Erasmus+', () => F.erasmus = false);
+  if (F.temo) L(`≥ ${F.temo} témoignage${F.temo > 1 ? 's' : ''}`, () => F.temo = 0);
+  if (F.fav) L('Mes favoris', () => F.fav = false);
+  return a;
+}
+function syncF(){   // remet le panneau dans l'état de F
+  const box = $('flt'); if (!box) return;
+  $('flt-notes').innerHTML = NOTE_K.map(([k, l]) => `<div class="flt-r"><label for="flt-n-${k}">${l} <b>${F.n[k] ? '≥ ' + F.n[k].toLocaleString('fr-FR') + ' ★' : 'toutes'}</b></label><input type="range" id="flt-n-${k}" data-note="${k}" min="0" max="5" step="0.5" value="${F.n[k]}"></div>`).join('');
+  box.querySelectorAll('input[type=range][data-f]').forEach(r => { r.value = F[r.dataset.f]; const o = box.querySelector(`[data-out="${r.dataset.f}"]`); if (o) o.textContent = OUT[r.dataset.f](+r.value); });
+  box.querySelectorAll('input[type=checkbox][data-f]').forEach(c => c.checked = !!F[c.dataset.f]);
+  box.querySelectorAll('[data-multi]').forEach(gp => gp.querySelectorAll('button').forEach(b => { const on = F[gp.dataset.multi].includes(b.dataset.v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  box.querySelectorAll('[data-one]').forEach(gp => gp.querySelectorAll('button').forEach(b => { const on = String(F[gp.dataset.one]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  const act = activeF(), n = $('flt-n');
+  n.hidden = !act.length; n.textContent = act.length;
+  $('flt-active').innerHTML = act.length ? act.map(([t], i) => `<button type="button" data-rmf="${i}">${esc(t)} <span aria-hidden="true">×</span><span class="sr">Retirer ce filtre</span></button>`).join('') + '<button type="button" class="flt-clear" data-rmf="all">Tout effacer</button>' : '';
+}
+function changedF(){ saveF(); syncF(); shown = PAGE; renderGrid(); $('flt-close').textContent = `Voir ${filtered().length} université${filtered().length > 1 ? 's' : ''}`; }
+function initF(){
+  const box = $('flt'); if (!box) return;
+  const open = v => { box.hidden = !v; $('flt-open').setAttribute('aria-expanded', v); if (v) box.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  $('flt-open').addEventListener('click', () => open(box.hidden));
+  $('flt-close').addEventListener('click', () => { open(false); $('t-count').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+  $('flt-reset').addEventListener('click', () => { F = F0(); changedF(); });
+  box.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.note) { F.n[t.dataset.note] = +t.value; const b = t.previousElementSibling.querySelector('b'); b.textContent = F.n[t.dataset.note] ? '≥ ' + F.n[t.dataset.note].toLocaleString('fr-FR') + ' ★' : 'toutes'; saveF(); shown = PAGE; renderGrid(); const act = activeF(); $('flt-n').hidden = !act.length; $('flt-n').textContent = act.length; return; }
+    if (t.type === 'range' && t.dataset.f) { F[t.dataset.f] = +t.value; changedF(); }
+    if (t.type === 'checkbox' && t.dataset.f) { F[t.dataset.f] = t.checked; changedF(); }
+  });
+  box.addEventListener('change', e => { if (e.target.dataset.note) changedF(); });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    const m = b.parentElement.dataset.multi, o = b.parentElement.dataset.one;
+    if (m) F[m] = F[m].includes(b.dataset.v) ? F[m].filter(x => x !== b.dataset.v) : [...F[m], b.dataset.v];
+    if (o) F[o] = +b.dataset.v;
+    changedF();
+  });
+  $('flt-active').addEventListener('click', e => {
+    const b = e.target.closest('[data-rmf]'); if (!b) return;
+    if (b.dataset.rmf === 'all') F = F0(); else activeF()[+b.dataset.rmf][1]();
+    changedF();
+  });
+  document.addEventListener('ee-favs', () => { if (F.fav) renderGrid(); });
+  syncF();
 }
 function fillPays(){
   const z = $('t-zone').value, cur = $('t-pays').value;
@@ -305,7 +395,7 @@ function start(stats){
   build(stats || {});
   [...new Set(Object.values(PAYS).map(p => p.zone))].sort().forEach(z => { const o = document.createElement('option'); o.value = z; o.textContent = z; $('t-zone').appendChild(o); });
   const om = $('t-sort').querySelector('[value=moi]'); if (quizDone()) { om.hidden = false; $('t-sort').value = 'moi'; }
-  fillPays(); renderGrid(); renderTray(); renderQuiz(); show(location.hash === '#quiz' ? 'quiz' : 'comparer');
+  fillPays(); initF(); renderGrid(); renderTray(); renderQuiz(); show(location.hash === '#quiz' ? 'quiz' : 'comparer');
 }
 if (SHEET_CSV) fetch(SHEET_CSV).then(r => r.text()).then(t => start(aggregate(parseCSV(t)))).catch(() => start({}));
 else start({});

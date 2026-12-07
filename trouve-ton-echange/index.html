@@ -43,7 +43,50 @@
       <select class="sel" id="t-pays" aria-label="Pays"><option value="">Tous les pays</option></select>
       <select class="sel" id="t-sort" aria-label="Trier"><option value="moi" hidden>Pour moi (quiz)</option><option value="temo">Les plus documentées</option><option value="globale">Les mieux notées</option><option value="budget">Budget le plus bas</option><option value="az">Ordre alphabétique</option></select>
       <label class="switch"><input type="checkbox" id="t-temo"> Avec avis</label>
+      <button type="button" class="flt-open" id="flt-open" aria-expanded="false" aria-controls="flt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Tous les filtres</span><b id="flt-n" hidden></b></button>
     </div>
+    <div class="flt" id="flt" hidden>
+      <div class="flt-head"><h2 class="h3">Trouve l'université qui te correspond</h2><p class="muted">Combine autant de critères que tu veux : la liste se met à jour à chaque changement.</p></div>
+      <div class="flt-grid">
+        <fieldset class="flt-g"><legend>Notes minimales</legend>
+          <p class="flt-hint">Notes des étudiants partis, sur 5.</p>
+          <div id="flt-notes"></div>
+          <label class="flt-sw"><input type="checkbox" data-f="noted"> Seulement les universités notées</label>
+        </fieldset>
+        <fieldset class="flt-g"><legend>Budget</legend>
+          <div class="flt-r"><label for="flt-budget">Budget total par mois <b data-out="budget"></b></label><input type="range" id="flt-budget" data-f="budget" min="500" max="2000" step="50"></div>
+          <div class="flt-r"><label for="flt-rent">Loyer par mois <b data-out="rent"></b></label><input type="range" id="flt-rent" data-f="rent" min="250" max="1100" step="50"></div>
+          <p class="flt-hint">Budget = loyer + courses, transports et sorties. Indicatif, d'après les témoignages et le coût de la vie du pays.</p>
+        </fieldset>
+        <fieldset class="flt-g"><legend>Langue</legend>
+          <p class="flt-l">Langue du quotidien</p>
+          <div class="flt-chips" data-multi="langue"><button type="button" data-v="en">Anglais</button><button type="button" data-v="es">Espagnol</button><button type="button" data-v="fr">Français</button><button type="button" data-v="autre">Une autre langue</button></div>
+          <p class="flt-l">Vivre en anglais</p>
+          <div class="flt-chips" data-one="anglais"><button type="button" data-v="0">Peu importe</button><button type="button" data-v="3">Dans la plupart des cas</button><button type="button" data-v="4">Partout</button></div>
+        </fieldset>
+        <fieldset class="flt-g"><legend>Cadre de vie</legend>
+          <p class="flt-l">Climat</p>
+          <div class="flt-chips" data-multi="climat"><button type="button" data-v="soleil">Du soleil</button><button type="button" data-v="saisons">De vraies saisons</button></div>
+          <p class="flt-l">Dépaysement</p>
+          <div class="flt-chips" data-multi="dep"><button type="button" data-v="1">Proche de la France</button><button type="button" data-v="2">Dépaysant</button><button type="button" data-v="3">Le grand saut</button></div>
+          <p class="flt-l">Sécurité au quotidien</p>
+          <div class="flt-chips" data-one="sec"><button type="button" data-v="0">Peu importe</button><button type="button" data-v="2">Tranquille avec prudence</button><button type="button" data-v="3">Très tranquille</button></div>
+          <div class="flt-r"><label for="flt-km">Distance de Paris <b data-out="km"></b></label><input type="range" id="flt-km" data-f="km" min="1000" max="19000" step="500"></div>
+        </fieldset>
+        <fieldset class="flt-g"><legend>Carrière et démarches</legend>
+          <p class="flt-l">Atout pour le CV</p>
+          <div class="flt-chips" data-one="car"><button type="button" data-v="0">Peu importe</button><button type="button" data-v="2">Bon</button><button type="button" data-v="3">Très recherché</button></div>
+          <label class="flt-sw"><input type="checkbox" data-f="novisa"> Sans visa étudiant (UE, EEE, Suisse)</label>
+          <label class="flt-sw"><input type="checkbox" data-f="erasmus"> Pays du programme Erasmus+</label>
+        </fieldset>
+        <fieldset class="flt-g"><legend>Témoignages</legend>
+          <div class="flt-r"><label for="flt-temo">Au moins <b data-out="temo"></b></label><input type="range" id="flt-temo" data-f="temo" min="0" max="5" step="1"></div>
+          <label class="flt-sw"><input type="checkbox" data-f="fav"> Seulement mes favoris</label>
+        </fieldset>
+      </div>
+      <div class="flt-foot"><button type="button" class="btn btn-ghost btn-sm" id="flt-reset">Tout effacer</button><button type="button" class="btn btn-primary btn-sm" id="flt-close">Voir les universités</button></div>
+    </div>
+    <div class="flt-active" id="flt-active"></div>
     <p class="count" id="t-count" aria-live="polite"></p>
     <div id="t-cmp"></div>
     <div class="tools-grid" id="t-grid"></div>
@@ -64,6 +107,7 @@
   </div>
   <div class="insta"><a href="https://www.instagram.com/p/DOJW7o4DPbZ/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/0.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DOJWhB_jHiC/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/1.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DN-myHFjJTs/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/2.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DNTc-qMM8B4/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/3.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DNTcJstsnuh/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/4.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DNEGie4MotU/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/5.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DNDGARsMxHh/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/6.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DMdZIEaMMOl/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/7.webp" alt="" loading="lazy" width="112" height="112"></a><a href="https://www.instagram.com/p/DMdXVJ6Mpx6/" target="_blank" rel="noopener" aria-label="Publication Instagram"><img src="../img/insta/8.webp" alt="" loading="lazy" width="112" height="112"></a></div>
   <div class="legal"><span>© 2026 EasyExchange · Projet étudiant KEDGE Business School · <a href="../admin/" rel="nofollow">Espace admin</a></span><span>Les témoignages reflètent l'expérience personnelle de chaque étudiant.</span></div>
+  
 </div></footer>
 <button class="totop" aria-label="Revenir en haut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 <div class="cmdk" id="cmdk" aria-hidden="true" role="dialog" aria-label="Recherche"><div class="box">

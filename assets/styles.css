@@ -286,6 +286,11 @@ h1,h2,h3,h4{margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
 .insta a:hover{opacity:1;transform:translateY(-4px) rotate(-2deg)}
 .insta img{width:100%;height:100%;object-fit:cover}
 .legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid rgba(255,255,255,.12);font-size:13.5px;color:#8fa6c0}
+/* mention Odyleap (préfixe ody-) */
+.ody-by{display:flex;justify-content:center;margin-top:22px}
+.ody-pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#c9d8ea;font-size:13.5px;letter-spacing:.01em}
+.ody-pill svg{width:28px;height:auto;flex:none}
+.ody-pill b{color:#fff;font-weight:800;letter-spacing:-.01em}
 @media(max-width:860px){.ftr .grid{grid-template-columns:1fr 1fr}.ftr .grid>div:first-child{grid-column:1/-1}}
 
 /* ---------- page hero (inner pages) ---------- */
@@ -1187,3 +1192,34 @@ html.avc-open,html.avc-open body{overflow:hidden}
 
 /* logo : proportions fixées (Safari coupait le bas du « e » avec height:auto sur un SVG sans dimensions) */
 .brand svg{aspect-ratio:2409/1473;height:auto;flex:none;overflow:visible}
+
+/* ---------- filtres avancés du comparateur (préfixe flt-) ---------- */
+.flt-open{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 18px;border-radius:99px;border:1.5px solid var(--blue);background:#fff;color:var(--blue-700);font:700 15px var(--sans);cursor:pointer;transition:background .2s}
+.flt-open:hover,.flt-open[aria-expanded=true]{background:var(--sky-100)}
+.flt-open svg{width:18px;height:18px}
+.flt-open b[hidden]{display:none}
+.flt-open b{min-width:22px;height:22px;border-radius:99px;background:var(--blue);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.flt{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,32px);scroll-margin-top:90px}
+.flt[hidden]{display:none}
+.flt-head p{margin:6px 0 0}
+.flt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:20px}
+.flt-g{border:1px solid var(--line);border-radius:18px;padding:16px 18px 18px;margin:0;min-width:0}
+.flt-g legend{font-weight:800;font-size:15px;padding:0 6px;color:var(--ink)}
+.flt-hint{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.flt-l{font-size:13.5px;font-weight:700;color:var(--ink-2);margin:12px 0 8px}
+.flt-r{margin:10px 0 4px}
+.flt-r label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.flt-r label b{color:var(--blue-700);font-weight:800;white-space:nowrap}
+.flt-r input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:0}
+.flt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.flt-chips button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 14px var(--sans);cursor:pointer;transition:background .2s,border-color .2s}
+.flt-chips button.on{background:var(--sky-100);border-color:var(--blue);color:var(--blue-700)}
+.flt-sw{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer;min-height:36px}
+.flt-sw input{width:20px;height:20px;accent-color:var(--blue);margin:0;flex:none}
+.flt-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.flt-active{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.flt-active:empty{display:none}
+.flt-active button{min-height:36px;padding:0 12px;border-radius:99px;border:0;background:var(--sky-100);color:var(--blue-700);font:600 13.5px var(--sans);cursor:pointer}
+.flt-active button span{margin-left:4px;font-weight:800}
+.flt-active .flt-clear{background:none;text-decoration:underline;color:var(--mute)}
+@media(max-width:600px){.flt-open{width:100%;justify-content:center}.flt-foot .btn{flex:1}}
