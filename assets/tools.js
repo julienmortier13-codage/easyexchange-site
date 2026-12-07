@@ -42,15 +42,7 @@ function build(stats){
 const stars = v => `<span class="stars" role="img" aria-label="${v.toFixed(1)} sur 5">★★★★★<span style="width:${v / 5 * 100}%">★★★★★</span></span>`;
 const angTxt = a => ['', 'Langue locale indispensable', 'Bases de la langue locale utiles', 'Anglais dans la plupart des cas', 'Anglais partout'][a] || '–';
 const g = u => u.notes && u.notes.globale ? u.notes.globale : 0;
-function recoBadges(u){
-  if (!u.acc.length && !u.ft.length && !u.qs) return '';
-  const b = [];
-  if (u.triple) b.push(`<span class="rco rco-3" title="Accréditée AACSB, EQUIS et AMBA">Triple couronne</span>`);
-  else if (u.acc.length) b.push(`<span class="rco" title="Accréditation internationale de l'école de commerce">${u.acc.join(' · ')}</span>`);
-  if (u.ft.length) b.push(`<span class="rco rco-ft" title="${u.ft.map(([k, r]) => `FT ${k === 'MiM' ? 'Masters in Management' : 'Global MBA'} 2026 : ${r}e mondial`).join(' ; ')}">FT ${u.ft.map(([k, r]) => `${k} #${r}`).join(' · ')}</span>`);
-  if (u.qs) b.push(`<span class="rco rco-qs" title="QS 2026, Business &amp; Management Studies : ${u.qs}e mondial">QS gestion #${u.qs}</span>`);
-  return `<div class="rco-row">${b.join('')}</div>`;
-}
+function recoBadges(u){ return window.recoHTML ? recoHTML(u.raw, false) : ''; }
 function card(u){
   const notes = g(u)
     ? `<div>${stars(u.notes.globale)} <b>${u.notes.globale.toFixed(1)}</b> <span class="muted">· ${u.est ? `estimée d'après ${u.nEst} témoignage${u.nEst > 1 ? 's' : ''}` : `${u.n} note${u.n > 1 ? 's' : ''}`}</span></div>
