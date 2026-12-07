@@ -44,13 +44,13 @@
     const favs = EE.favs.read(), m = new Map(favs.map(f => [f.id, f])), rank = get(K.rank, []);
     const top = $('.me-top3'); top.innerHTML = '';
     for (let i = 0; i < 3; i++) { const f = m.get(rank[i]); const li = mk('li', 'm3 m3-' + (i + 1) + (f ? '' : ' empty'));
-      li.append(mk('span', 'm3-n', i + 1)); if (f) { li.append(lg(f, 'm3-lg')); const t = mk('span', 'm3-t'); t.append(mk('b', '', f.n), mk('small', '', f.c || '')); li.append(t); } else li.append(mk('span', 'm3-t', 'Place libre'));
+      li.append(mk('span', 'm3-n', i + 1)); if (f) { li.append(lg(f, 'm3-lg')); const t = mk('span', 'm3-t'); t.append(mk('b', '', f.n), mk('small', '', f.c || '')); if (window.recoHTML) t.insertAdjacentHTML('beforeend', recoHTML(f.id, true)); li.append(t); } else li.append(mk('span', 'm3-t', 'Place libre'));
       top.appendChild(li); }
     $('.me-count').textContent = favs.length ? '(' + favs.length + ')' : '';
     const list = $('.me-favs'), empty = $('.me-empty'); empty.hidden = favs.length > 0; list.hidden = !favs.length; list.innerHTML = '';
     for (const f of favs) {
       const card = mk('div', 'mfav'), a = mk('a', 'mfav-in'); a.href = EE.href(f.h || 'destinations/');
-      const tx = mk('span', 'mfav-tx'); tx.append(mk('b', '', f.n), mk('small', '', f.c || ''), mk('span', 'mfav-go', (f.h || '').startsWith('temoignages/') ? 'Lire les témoignages →' : 'Voir le pays →'));
+      const tx = mk('span', 'mfav-tx'); tx.append(mk('b', '', f.n), mk('small', '', f.c || '')); if (window.recoHTML) tx.insertAdjacentHTML('beforeend', recoHTML(f.id, true)); tx.append(mk('span', 'mfav-go', (f.h || '').startsWith('temoignages/') ? 'Lire les témoignages →' : 'Voir le pays →'));
       a.append(lg(f, 'mfav-lg'), tx);
       const rm = mk('button', 'fav on'); rm.type = 'button'; rm.setAttribute('aria-pressed', 'true'); rm.setAttribute('aria-label', 'Retirer ' + f.n + ' de mes favoris'); rm.title = 'Retirer des favoris';
       rm.dataset.fav = JSON.stringify({id: f.id, n: f.n, c: f.c, h: f.h, l: f.l, i: f.i}); rm.innerHTML = heart;

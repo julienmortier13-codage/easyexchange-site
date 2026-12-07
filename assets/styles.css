@@ -1246,3 +1246,11 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .flt-src{margin-top:12px;font-size:13px;color:var(--mute)}
 .flt-src summary{cursor:pointer;font-weight:700;color:var(--blue-700);min-height:32px;display:flex;align-items:center}
 .flt-src p{margin:8px 0 0;line-height:1.5}
+.rco-row.rco-sm{gap:4px;margin-top:5px}
+.rco-sm .rco{min-height:20px;padding:1px 7px;border-radius:6px;font-size:10.5px;white-space:nowrap}
+.rco-sm .rco-3::before{font-size:11px;margin-right:3px}
+.thero .id .rco-row{margin-top:10px}
+.ticket .row>div{min-width:0;flex:1}
+.rk-p .rco-sm .rco:not(:first-child){display:none}
+.ticket .fac{display:block;white-space:normal}
+@media(max-width:600px){.tkw .ticket .row{padding-right:0}.tkw .ticket .row>div{padding-right:44px}.tkw .ticket .row .rco-row,.tkw .ticket .row .fac{margin-right:-44px}.tkw .ticket .fac{white-space:nowrap}}

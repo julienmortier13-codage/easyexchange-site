@@ -32,7 +32,7 @@
     c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', f.n + (src.startsWith('rank:') ? ', place ' + (+src.slice(5) + 1) : ', à classer'));
     const tx = document.createElement('span'); tx.className = 'rk-tx';
     const b = document.createElement('b'); b.textContent = f.n; const sm = document.createElement('small'); sm.textContent = f.c || '';
-    tx.append(b, sm); c.append(logo(f), tx); return c;
+    tx.append(b, sm); if (window.recoHTML) tx.insertAdjacentHTML('beforeend', recoHTML(f.id, true)); c.append(logo(f), tx); return c;
   }
   function ctl(i, cls, label, txt) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rk-b ' + cls; b.dataset.op = cls; b.dataset.i = i; b.setAttribute('aria-label', label); b.textContent = txt; return b; }
   function slot(i) {

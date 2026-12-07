@@ -176,7 +176,7 @@ function render(q) {
   items = res; sel = 0;
   const hi = s => { if (!v) return esc(s); const i = nrm(s).indexOf(v); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + v.length)) + '</mark>' + esc(s.slice(i + v.length)); };
   $('ul', cmdk).innerHTML = res.length ? res.map((it, i) => `<li><a href="${href(it.u)}" class="${i ? '' : 'on'}"><img class="flag" src="${ROOT}assets/flags/${it.f}.svg" alt="">
-    <span>${hi(it.n)}<small>${esc(it.k === 'p' ? it.s : it.c)}</small></span><span class="tag">${it.k === 'p' ? 'Pays' : it.t ? 'Témoignage' : 'Université'}</span></a></li>`).join('')
+    <span>${hi(it.n)}<small>${esc(it.k === 'p' ? it.s : it.c)}</small>${it.r && window.recoHTML ? recoHTML(it.r, true) : ''}</span><span class="tag">${it.k === 'p' ? 'Pays' : it.t ? 'Témoignage' : 'Université'}</span></a></li>`).join('')
     : '<li class="empty">Aucun résultat. Essaie un pays, une ville ou une université.</li>';
 }
 if (cmdk) {
