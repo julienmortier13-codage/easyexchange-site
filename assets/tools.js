@@ -296,94 +296,127 @@ $('t-cmp').addEventListener('mouseover', e => { const c = e.target.closest('.vs-
    Mazzarol & Soutar (2002) facteurs « push-pull » ; Commission européenne, Erasmus+ Higher Education Impact Study (2019) ;
    Ward & Kennedy (1999) adaptation socioculturelle ; Oberg (1960) choc culturel ; Hofstede, distance culturelle ;
    Ward, Bochner & Furnham (2001) The Psychology of Culture Shock ; Eurostudent (le logement, premier poste de dépense). */
+const ANY = '*'; // « Peu importe » : la question ne compte pas dans le calcul
+const IMP = ['Peu importe, ça ne compte pas pour moi', ANY];
+// Chaque question mesure une seule chose ; les réponses ne se chevauchent pas ; « Peu importe » est toujours proposé.
+// lvl 'pays' = la réponse dépend du pays ; lvl 'uni' = elle dépend de l'université (notes, labels, avis…).
 const QS = [
-  {t: 'Quel est ton objectif numéro un pour cet échange ?', k: 'goal', w: 1.6, why: "Les motivations des étudiants Erasmus+ tournent surtout autour de l'employabilité, des langues et du développement personnel (Commission européenne, Erasmus+ Impact Study, 2019).",
-   o: [['Booster mon CV et ma carrière', 'cv'], ['Apprendre ou perfectionner une langue', 'lang'], ['Découvrir une culture vraiment différente', 'culture'], ['Voyager et profiter au maximum', 'travel']]},
-  {t: 'Quel loyer mensuel peux-tu payer ?', k: 'rent', w: 2, why: "Le logement est le premier poste de dépense des étudiants (enquêtes Eurostudent), et le coût de la vie fait partie des facteurs d'attraction décisifs (Mazzarol & Soutar, 2002).",
-   o: [["Jusqu'à 400 €", 400], ['400 à 600 €', 600], ['600 à 800 €', 800], ['800 à 1 000 €', 1000], ['1 000 à 1 200 €', 1200], ['Plus de 1 200 €', 99999]]},
-  {t: 'Et pour le reste du mois (courses, transports, sorties) ?', k: 'other', w: 1.2, why: "Au-delà du loyer, le coût de la vie au quotidien varie du simple au triple selon les pays : mieux vaut l'anticiper.",
-   o: [['Moins de 300 €', 300], ['300 à 500 €', 500], ['500 à 700 €', 700], ['Plus de 700 €', 99999]]},
-  {t: 'Dans quelle langue veux-tu vivre au quotidien ?', k: 'langue', w: 1.5, why: "La maîtrise de la langue est l'un des meilleurs prédicteurs d'une bonne adaptation dans le pays d'accueil (Ward & Kennedy, 1999).",
-   o: [['En anglais', 'en'], ['En espagnol', 'es'], ['Une langue totalement nouvelle', 'new'], ['En français, ça me rassure', 'fr']]},
-  {t: 'Comment te sens-tu en anglais ?', k: 'eng', w: 1, why: "Même hors des pays anglophones, beaucoup de cours et d'échanges entre internationaux se font en anglais.",
-   o: [["Très à l'aise, je peux suivre des cours", 3], ['Correct, je me débrouille', 2], ['Pas encore très à l’aise', 1]]},
-  {t: 'Une région du monde en tête ?', k: 'zone', w: 1.8, why: 'Une simple préférence, mais elle pèse lourd dans la satisfaction finale.',
-   o: [['Europe', 'Europe'], ['Amérique Latine', 'Amérique Latine'], ['Amérique du Nord', 'Amérique du Nord'], ['Asie', 'Asie'], ['Océanie', 'Océanie'], ['Afrique & Moyen-Orient', 'Afrique & Moyen-Orient'], ['Peu importe, surprends-moi', '*']]},
-  {t: 'Veux-tu pouvoir rentrer facilement en France pendant le semestre ?', k: 'dist', w: 1, why: 'La proximité géographique avec le pays d’origine est un facteur d’attraction identifié par Mazzarol & Soutar (2002).',
-   o: [['Oui, à quelques heures de vol maximum', 1], ['Un vol de 6 à 10 heures, ça me va', 2], ["Peu importe, même à l'autre bout du monde", 3]]},
-  {t: 'Quel niveau de dépaysement cherches-tu ?', k: 'dep', w: 1.2, why: "Plus la distance culturelle est grande (Hofstede), plus le choc culturel décrit par Oberg (1960) est fort : enrichissant, mais à choisir en connaissance de cause.",
-   o: [['Proche de la France, sans choc culturel', 1], ['Dépaysant, mais pas trop', 2], ['Le grand saut, je veux tout découvrir', 3]]},
-  {t: 'Et la météo ?', k: 'climat', w: .7, why: "Le climat et le cadre de vie font partie de l'« environnement » qui attire les étudiants (Mazzarol & Soutar, 2002).",
-   o: [['Du soleil le plus souvent possible', 'soleil'], ["J'aime vivre de vraies saisons", 'saisons'], ['Peu importe', '*']]},
-  {t: 'La sécurité au quotidien, c’est un critère important ?', k: 'sec', w: 1, why: "La sécurité perçue figure parmi les critères de choix les plus cités par les étudiants et leurs familles (Mazzarol & Soutar, 2002).",
-   o: [['Oui, je veux être tranquille partout', 3], ['Important, mais je reste prudent', 2], ["Ça ne m'arrêtera pas", 1]]},
-  {t: 'Créer des liens avec les locaux, ça compte pour toi ?', k: 'acc', w: .9, why: "Les liens avec les habitants améliorent nettement l'adaptation et le bien-être pendant le séjour (Ward, Bochner & Furnham, 2001).",
-   o: [['Oui, c’est essentiel', 'oui'], ['Un groupe international me suffira', 'non']]},
-  {t: "Veux-tu pouvoir lire l'avis de Kedgers déjà partis ?", k: 'temo', w: .7, why: "Les recommandations d'anciens étudiants sont l'une des sources d'information les plus influentes dans le choix d'une destination (Mazzarol & Soutar, 2002).",
-   o: [['Oui, je veux des témoignages avant de choisir', 'oui'], ['Pas besoin, je veux être un pionnier', 'non']]}
+  {t: 'Quelle région du monde t’attire le plus ?', k: 'zone', w: 3, lvl: 'pays', why: "Une simple préférence, mais elle pèse lourd dans la satisfaction finale (Mazzarol & Soutar, 2002).",
+   o: [['Europe', 'Europe'], ['Amérique latine', 'Amérique Latine'], ['Amérique du Nord', 'Amérique du Nord'], ['Asie', 'Asie'], ['Océanie', 'Océanie'], ['Afrique et Moyen-Orient', 'Afrique & Moyen-Orient'], ['Peu importe, surprends-moi', ANY]]},
+  {t: 'Combien d’heures de vol acceptes-tu au maximum depuis la France ?', k: 'vol', w: 1, lvl: 'pays', why: "La proximité avec le pays d’origine est un facteur d’attraction à part entière (Mazzarol & Soutar, 2002) : elle conditionne aussi le prix et la fréquence des retours.",
+   o: [['Moins de 4 h, pour pouvoir rentrer un week-end', 4], ['De 4 à 8 h', 8], ['De 8 à 13 h', 13], IMP]},
+  {t: 'Dans quelle langue veux-tu vivre au quotidien ?', k: 'langue', w: 1.5, lvl: 'uni', why: "La langue parlée au quotidien est l’un des meilleurs prédicteurs d’une bonne adaptation (Ward & Kennedy, 1999).",
+   o: [['En anglais', 'en'], ['En espagnol', 'es'], ['En français', 'fr'], ['Dans une langue que je ne parle pas encore', 'new'], IMP]},
+  {t: 'Ton niveau d’anglais aujourd’hui ?', k: 'eng', w: .8, lvl: 'uni', why: "Même hors des pays anglophones, une bonne partie des cours et de la vie entre internationaux se passe en anglais : le site regarde si on peut s’en sortir sur place.",
+   o: [['À l’aise : je peux suivre des cours en anglais', 'aise'], ['Moyen : je me débrouille', 'moyen'], ['Débutant : je préfère éviter de dépendre de l’anglais', 'faible'], IMP]},
+  {t: 'Quel niveau de dépaysement cherches-tu ?', k: 'dep', w: 1.1, lvl: 'pays', why: "Plus la distance culturelle est grande (Hofstede), plus le choc culturel décrit par Oberg (1960) est fort : enrichissant, mais à choisir en connaissance de cause.",
+   o: [['Proche de la France', 1], ['Dépaysant, sans être déroutant', 2], ['Le grand saut, je veux tout découvrir', 3], IMP]},
+  {t: 'Côté météo, tu préfères…', k: 'climat', w: .7, lvl: 'pays', why: "Le climat fait partie de l’« environnement » qui attire les étudiants (Mazzarol & Soutar, 2002).",
+   o: [['Du soleil la plupart du temps', 'soleil'], ['Vivre de vraies saisons', 'saisons'], IMP]},
+  {t: 'La sécurité au quotidien, c’est…', k: 'sec', w: 1, lvl: 'pays', why: "La sécurité perçue fait partie des critères de choix les plus cités par les étudiants et leurs familles (Mazzarol & Soutar, 2002).",
+   o: [['Essentiel : je veux être tranquille partout', 3], ['Important, mais je sais rester prudent', 2], IMP]},
+  {t: 'Quel loyer mensuel peux-tu payer ?', k: 'rent', w: 1.8, lvl: 'pays', why: "Le logement est le premier poste de dépense des étudiants (enquêtes Eurostudent).",
+   o: [['Moins de 400 €', 399], ['De 400 à 599 €', 599], ['De 600 à 799 €', 799], ['De 800 à 999 €', 999], ['1 000 € ou plus', 'max'], ['Peu importe', ANY]]},
+  {t: 'Et pour le reste du mois (courses, transports, sorties) ?', k: 'other', w: 1.1, lvl: 'uni', why: "Hors loyer, le coût de la vie varie du simple au triple selon les pays. Quand des étudiants ont donné leurs dépenses réelles, c’est ce chiffre qui compte.",
+   o: [['Moins de 300 €', 299], ['De 300 à 499 €', 499], ['De 500 à 699 €', 699], ['700 € ou plus', 'max'], ['Peu importe', ANY]]},
+  {t: 'Veux-tu éviter les démarches de visa étudiant ?', k: 'visa', w: 1, lvl: 'pays', why: "Dans l’Union européenne, l’EEE et en Suisse, un étudiant français n’a pas besoin de visa : moins de papiers, moins de frais, moins d’attente.",
+   o: [['Oui, je préfère m’en passer', 'oui'], IMP]},
+  {t: 'La réputation internationale de l’école (accréditations, classements) ?', k: 'prestige', w: 1.4, lvl: 'uni', why: "Les accréditations AACSB, EQUIS, AMBA et les classements FT et QS sont des repères reconnus par les recruteurs. Ici, chaque université a ses propres labels.",
+   o: [['Essentielle pour mon CV', 'ess'], ['Un plus, sans plus', 'plus'], IMP]},
+  {t: 'Sur place, qu’est-ce qui compte le plus pour toi ?', k: 'place', w: 1.4, lvl: 'uni', multi: true, why: "Chaque université est notée par les étudiants déjà partis sur ces points : c’est ce qui départage deux universités d’un même pays.",
+   o: [['La qualité des cours', 'cours'], ['La vie de campus', 'campus'], ['L’accueil des étudiants internationaux', 'accueil'], ['Trouver un logement facilement', 'logement'], ['La vie en ville et les sorties', 'ville']]},
+  {t: 'Quelle charge de travail veux-tu ?', k: 'charge', w: .6, lvl: 'uni', why: "D’après ce que racontent les étudiants partis, la charge de travail varie beaucoup d’une université à l’autre.",
+   o: [['Légère, pour profiter du pays', 1], ['Équilibrée', 2], ['Exigeante, je veux progresser', 3], IMP]},
+  {t: 'Veux-tu lire des témoignages d’étudiants déjà partis ?', k: 'temo', w: .7, lvl: 'uni', why: "Les recommandations d’anciens étudiants sont l’une des sources d’information les plus influentes dans le choix d’une destination (Mazzarol & Soutar, 2002).",
+   o: [['Oui, j’en veux avant de choisir', 'oui'], IMP]}
 ];
-const WHY = {goal: 'colle à ton objectif', rent: 'loyer dans ton budget', other: 'vie quotidienne abordable', langue: 'la langue que tu veux', eng: 'adapté à ton niveau d’anglais', zone: 'dans ta région', dist: 'la bonne distance', dep: 'le bon dépaysement', climat: 'le climat que tu aimes', sec: 'le niveau de sécurité voulu', acc: 'des locaux accueillants', temo: 'déjà des témoignages'};
+const WHY = {zone: 'dans ta région', vol: 'à la bonne distance', langue: 'la langue que tu veux', eng: 'adapté à ton anglais', dep: 'le bon dépaysement', climat: 'le climat que tu aimes', sec: 'la sécurité voulue', rent: 'loyer dans ton budget', other: 'quotidien abordable', visa: 'sans visa', prestige: 'école reconnue', place: 'bien notée sur ce qui compte pour toi', charge: 'la bonne charge de travail', temo: 'déjà des témoignages'};
+const QV = 2; // version du quiz : les anciennes réponses ne sont pas réutilisées
 let step = 0, ans = {};
 // Réponses du quiz gardées (par compte) : elles comptent ensuite dans le comparateur.
 const QKEY = (() => { try { const ss = JSON.parse(localStorage.getItem('ee-session') || 'null'); return 'ee-quiz:' + (ss && ss.email || 'invite'); } catch (_) { return 'ee-quiz:invite'; } })();
-let useQuiz = true;
-try { const sv = JSON.parse(localStorage.getItem(QKEY) || 'null'); if (sv && sv.ans) { ans = sv.ans; step = sv.done ? QS.length : Math.min(Object.keys(ans).length, QS.length - 1); useQuiz = sv.use !== false; } } catch (_) {}
-const saveQuiz = () => { try { localStorage.setItem(QKEY, JSON.stringify({ans, done: step >= QS.length, use: useQuiz, at: Date.now()})); } catch (_) {} };
-const quizDone = () => step >= QS.length && Object.keys(ans).length >= QS.length;
-// adéquation d'une université avec les réponses (même calcul que les résultats du quiz, au niveau du pays + avis de l'université)
-function quizFit(u) {
-  if (!quizDone()) return null;
-  const p = {...PAYS[u.pays], temo: u.temo + u.n, car: u.car};
-  let s = 0, t = 0; QS.forEach(q => { const v = sub(p, q.k, ans[q.k]); if (v == null || isNaN(v)) return; s += v * q.w; t += q.w; });
-  return t ? Math.round(s / t * 100) : null;
+let useQuiz = true, openPays = null;
+try { const sv = JSON.parse(localStorage.getItem(QKEY) || 'null'); if (sv && sv.ans && sv.v === QV) { ans = sv.ans; step = sv.done ? QS.length : Math.min(Object.keys(ans).length, QS.length - 1); useQuiz = sv.use !== false; } } catch (_) {}
+const saveQuiz = () => { try { localStorage.setItem(QKEY, JSON.stringify({v: QV, ans, done: step >= QS.length, use: useQuiz, at: Date.now()})); } catch (_) {} };
+const quizDone = () => step >= QS.length && QS.every(q => q.k in ans);
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const CHG = c => /l[ée]g|faible|tranquil/i.test(c) ? 1 : /lourd|intens|[ée]lev|exige|beaucoup/i.test(c) ? 3 : /norm|[ée]quil|moy|correct/i.test(c) ? 2 : 0;
+// note d'une université sur 5 → 0..1 (2/5 = 0, 5/5 = 1) ; sans note : 0,45 (on ne sait pas encore)
+const N01 = (u, k) => u.notes && u.notes[k] ? clamp01((u.notes[k] - 2) / 3) : .45;
+// score d'une réponse pour une université : 0..1, ou null si la question ne compte pas
+function sub(u, k, v){
+  if (v === ANY || v === 'max' || v == null || (Array.isArray(v) && !v.length)) return null; // pas de contrainte
+  const p = PAYS[u.pays];
+  if (k === 'zone') return u.zone === v ? 1 : 0;
+  if (k === 'vol') { const h = p.km / 800 + .5; return h <= v ? 1 : clamp01(1 - (h - v) / 5); }
+  if (k === 'langue') return v === 'en' ? clamp01((u.anglais - 1) / 3) : v === 'es' ? (u.langue === 'es' ? 1 : .1) : v === 'fr' ? (u.langue === 'fr' ? 1 : .1) : (u.langue === 'autre' ? 1 : .15);
+  if (k === 'eng') { if (v === 'aise') return null; const easy = u.langue === 'fr' || u.langue === 'es'; return v === 'moyen' ? (easy || u.anglais >= 3 ? 1 : .65) : (u.langue === 'fr' ? 1 : u.langue === 'es' ? .75 : u.anglais >= 4 ? .55 : .25); }
+  if (k === 'dep') return 1 - Math.abs(u.dep - v) / 2;
+  if (k === 'climat') return u.climat === v ? 1 : 0;
+  if (k === 'sec') return v === 3 ? (p.sec === 3 ? 1 : p.sec === 2 ? .45 : .1) : (p.sec >= 2 ? 1 : .45);
+  if (k === 'rent') return p.rent <= v ? 1 : clamp01(1 - (p.rent - v) / 250);
+  if (k === 'other') { const o = u.budgetReel ? Math.max(0, u.budget - p.rent) : p.other; return o <= v ? 1 : clamp01(1 - (o - v) / 250); }
+  if (k === 'visa') return NOVISA.has(u.pays) ? 1 : 0;
+  if (k === 'prestige') return v === 'ess' ? (u.car - 1) / 2 : .5 + (u.car - 1) / 4;
+  if (k === 'place') return v.reduce((s, x) => s + N01(u, x), 0) / v.length;
+  if (k === 'charge') { const c = CHG(u.charge); return c ? 1 - Math.abs(c - v) / 2 : .6; }
+  if (k === 'temo') return clamp01((u.temo + u.n) / 3);
+  return null;
 }
-// les réponses du quiz allument d'office les priorités qui leur correspondent
+// compatibilité d'une université (0..100) et ce qui joue en sa faveur
+function fitOf(u) {
+  let s = 0, t = 0; const why = [];
+  QS.forEach(q => { const v = sub(u, q.k, ans[q.k]); if (v == null || isNaN(v)) return; s += v * q.w; t += q.w; if (v >= .8) (q.lvl === 'uni' ? why.unshift : why.push).call(why, WHY[q.k]); });
+  return {pct: t ? Math.round(s / t * 100) : 50, why};
+}
+const FIT = new Map();
+function quizFit(u) { if (!quizDone()) return null; if (!FIT.has(u.raw)) FIT.set(u.raw, fitOf(u).pct); return FIT.get(u.raw); }
+// les réponses du quiz allument d'office les priorités correspondantes du face-à-face
 function quizPrio() {
-  const s2 = new Set();
-  if (ans.rent && ans.rent <= 600 || ans.other && ans.other <= 300) s2.add('budget');
-  if (ans.goal === 'cv') s2.add('cours');
-  if (ans.goal === 'travel' || ans.acc === 'oui') s2.add('ville');
-  if (ans.langue === 'en' || ans.eng === 1) s2.add('anglais');
+  const s2 = new Set(), pl = ans.place || [];
+  if (+ans.rent <= 599 || +ans.other <= 299) s2.add('budget');
+  if (pl.includes('cours') || ans.prestige === 'ess') s2.add('cours');
+  if (pl.includes('ville')) s2.add('ville');
+  if (pl.includes('logement')) s2.add('logement');
+  if (ans.langue === 'en' || ans.eng === 'faible') s2.add('anglais');
   if (ans.sec === 3) s2.add('sec');
-  if (ans.dist === 1) s2.add('km');
+  if (ans.vol === 4) s2.add('km');
   if (ans.temo === 'oui') s2.add('temo');
   return s2;
 }
-const clamp01 = x => Math.max(0, Math.min(1, x));
-function sub(p, k, v){
-  if (k === 'goal') return v === 'cv' ? (p.car - 1) / 2 : v === 'lang' ? (p.langue === 'fr' ? .2 : p.langue === 'autre' ? .6 : 1) : v === 'culture' ? (p.dep - 1) / 2 : (p.zone === 'Europe' || p.zone === 'Amérique Latine' || p.zone === 'Asie' ? .9 : .6);
-  if (k === 'rent') return p.rent <= v ? 1 : clamp01(1 - (p.rent - v) / 300);
-  if (k === 'other') return p.other <= v ? 1 : clamp01(1 - (p.other - v) / 300);
-  if (k === 'langue') return v === 'en' ? (p.anglais - 1) / 3 : v === 'es' ? (p.langue === 'es' ? 1 : .15) : v === 'new' ? (p.langue === 'autre' ? 1 : .2) : (p.langue === 'fr' ? 1 : .15);
-  if (k === 'eng') return p.langue === 'fr' ? 1 : v === 3 ? 1 : v === 2 ? (p.anglais >= 2 ? 1 : .6) : (p.anglais >= 4 ? .8 : p.anglais / 5);
-  if (k === 'zone') return v === '*' || p.zone === v ? 1 : 0;
-  if (k === 'dist') { const h = p.km / 800 + .5; return v === 3 ? 1 : v === 2 ? (h <= 11 ? 1 : clamp01(1 - (h - 11) / 8)) : (h <= 4 ? 1 : clamp01(1 - (h - 4) / 6)); }
-  if (k === 'dep') return 1 - Math.abs(p.dep - v) / 2;
-  if (k === 'climat') return v === '*' || p.climat === v ? 1 : 0;
-  if (k === 'sec') return v === 1 ? 1 : v === 2 ? (p.sec >= 2 ? 1 : .5) : (p.sec === 3 ? 1 : p.sec === 2 ? .45 : .1);
-  if (k === 'acc') return v === 'non' ? 1 : p.acc ? clamp01((p.acc - 2.5) / 2.5) : .6;
-  if (k === 'temo') return v === 'non' ? 1 : Math.min(1, p.temo / 4);
+// pays : on garde la meilleure université (c'est ta meilleure option là-bas) et on classe toutes ses universités
+function paysRes() {
+  const by = {};
+  UNIS.forEach(u => { const f = fitOf(u); (by[u.pays] = by[u.pays] || {pays: u.pays, iso2: u.iso2, cslug: u.cslug, disp: u.disp, p: PAYS[u.pays], unis: []}).unis.push({u, ...f}); });
+  return Object.values(by).map(c => { c.unis.sort((a, b) => b.pct - a.pct || (b.u.temo + b.u.n) - (a.u.temo + a.u.n) || a.u.nom.localeCompare(b.u.nom));
+    c.pct = c.unis[0].pct; c.avg = c.unis.reduce((a, x) => a + x.pct, 0) / c.unis.length; c.why = c.unis[0].why; return c; })
+    .sort((a, b) => b.pct - a.pct || b.avg - a.avg);
 }
-function paysStats(){
-  const s = {}; UNIS.forEach(u => { const p = s[u.pays] = s[u.pays] || {...PAYS[u.pays], pays: u.pays, iso2: u.iso2, cslug: u.cslug, temo: 0, unis: [], budgets: []}; p.temo += u.temo + u.n; p.unis.push(u); p.car = Math.max(p.car || 1, u.car); if (u.budgetReel) p.budgets.push(u.budget); });
-  Object.values(s).forEach(p => { if (p.budgets.length) p.budget = Math.round(p.budgets.reduce((a, b) => a + b, 0) / p.budgets.length); }); return Object.values(s);
-}
+const ring = pct => `<span class="qz-ring" style="--p:${pct}"><b>${pct}<small>%</small></b></span>`;
 function renderQuiz(){
   const box = $('t-quiz');
   const dots = `<div class="qsteps" aria-hidden="true">${QS.map((_, i) => `<i class="${i < step || step === QS.length ? 'done' : ''}"></i>`).join('')}</div>`;
   if (step < QS.length) {
-    const q = QS[step];
-    box.innerHTML = `${dots}<div class="qbody"><p class="muted" style="margin:0;font-weight:700;font-size:14px">Question ${step + 1} sur ${QS.length}</p><h2>${q.t}</h2><div class="qopts">${q.o.map((o, i) => `<button class="qopt ${ans[q.k] === o[1] ? 'sel' : ''}" data-i="${i}">${o[0]}</button>`).join('')}</div><details class="qwhy"><summary>Pourquoi cette question ?</summary><p>${q.why}</p></details></div>
-      <div class="qnav">${step ? '<button class="btn btn-ghost btn-sm" id="q-back">Retour</button>' : '<span></span>'}<span>Un clic pour passer à la suite</span></div>`;
+    const q = QS[step], cur = ans[q.k];
+    const opts = q.multi
+      ? q.o.map(o => `<button class="qopt qz-m ${(cur || []).includes(o[1]) ? 'sel' : ''}" data-m="${o[1]}" aria-pressed="${(cur || []).includes(o[1])}">${o[0]}</button>`).join('') + `<button class="qopt qz-any ${Array.isArray(cur) && !cur.length ? 'sel' : ''}" data-any>Peu importe, ça ne compte pas pour moi</button>`
+      : q.o.map((o, i) => `<button class="qopt ${o[1] === ANY ? 'qz-any ' : ''}${cur === o[1] ? 'sel' : ''}" data-i="${i}">${o[0]}</button>`).join('');
+    box.innerHTML = `${dots}<div class="qbody"><p class="muted" style="margin:0;font-weight:700;font-size:14px">Question ${step + 1} sur ${QS.length}${q.multi ? ' · plusieurs choix possibles' : ''}</p><h2>${q.t}</h2><div class="qopts">${opts}</div><details class="qwhy"><summary>Pourquoi cette question ?</summary><p>${q.why}</p></details></div>
+      <div class="qnav">${step ? '<button class="btn btn-ghost btn-sm" id="q-back">Retour</button>' : '<span></span>'}${q.multi ? `<button class="btn btn-primary btn-sm" id="q-next" ${(cur || []).length ? '' : 'disabled'}>Valider</button>` : '<span>Un clic pour passer à la suite</span>'}</div>`;
     return;
   }
-  const max = QS.reduce((a, q) => a + q.w, 0);
-  const res = paysStats().map(p => { let s = 0, why = []; QS.forEach(q => { const v = sub(p, q.k, ans[q.k]); s += v * q.w; if (v >= .8) why.push(WHY[q.k]); }); return {p, pct: Math.round(s / max * 100), why}; }).sort((a, b) => b.pct - a.pct || b.p.temo - a.p.temo).slice(0, 3);
-  box.innerHTML = `${dots}<div class="qbody"><h2>Les 3 pays faits pour toi</h2><div class="res">${res.map((r, i) => `<div class="resc" style="--i:${i}"><img class="flag" src="${ROOT}assets/flags/${r.p.iso2}.svg" alt=""><div><b>${esc(r.p.disp)}</b><p>${r.p.unis.length} université${r.p.unis.length > 1 ? 's' : ''} partenaire${r.p.unis.length > 1 ? 's' : ''} · ${esc(r.why.slice(0, 3).join(', ') || 'le meilleur compromis sur tes critères')}</p><div class="chips" style="margin-top:8px"><span class="pill">Loyer ~${r.p.rent} €</span><span class="pill">Vie ~${r.p.other} €/mois</span><span class="pill">~${Math.round(r.p.km / 800 + .5)} h de vol</span></div></div><div class="pct">${r.pct}%</div>
-    <div class="acts"><a class="btn btn-primary btn-sm" href="${href('destinations/' + r.p.cslug + '/')}">Découvrir le pays</a><button class="btn btn-ghost btn-sm" data-pays="${esc(r.p.pays)}">Comparer ses universités</button></div></div>`).join('')}</div></div>
-    <p class="q-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tes réponses sont enregistrées : elles comptent maintenant dans le comparateur.</p>
+  FIT.clear();
+  const all = paysRes(), top = all.slice(0, 5);
+  const uniRow = (x, i) => `<a class="qz-u" href="${x.u.turl ? href(x.u.turl) : href('destinations/' + x.u.cslug + '/')}" style="--i:${i}">${ring(x.pct)}<span class="qz-ut"><b>${esc(x.u.nom)}</b>${x.u.fac ? `<small>${esc(x.u.fac)}</small>` : ''}${window.recoHTML ? recoHTML(x.u.raw, true) : ''}<em>${esc(x.why.slice(0, 3).join(' · ') || 'le meilleur compromis sur tes critères')}</em></span><span class="qz-go" aria-hidden="true">→</span></a>`;
+  const paysCard = (c, i) => { const open = openPays === c.pays;
+    return `<div class="resc qz-p${open ? ' open' : ''}" style="--i:${i}"><img class="flag" src="${ROOT}assets/flags/${c.iso2}.svg" alt=""><div><b>${esc(c.disp)}</b><p>${c.unis.length} université${c.unis.length > 1 ? 's' : ''} partenaire${c.unis.length > 1 ? 's' : ''} · ${esc(c.why.slice(0, 3).join(', ') || 'le meilleur compromis sur tes critères')}</p></div><div class="pct" title="Compatibilité de sa meilleure université">${c.pct}%</div>
+    <div class="acts"><button class="btn btn-primary btn-sm" data-open="${esc(c.pays)}" aria-expanded="${open}">${open ? 'Masquer ses universités' : 'Voir ses universités et leur compatibilité'}</button><a class="btn btn-ghost btn-sm" href="${href('destinations/' + c.cslug + '/')}">Découvrir le pays</a></div>
+    ${open ? `<div class="qz-unis">${c.unis.map(uniRow).join('')}<button class="btn btn-ghost btn-sm" data-pays="${esc(c.pays)}">Les comparer dans le comparateur</button></div>` : ''}</div>`; };
+  box.innerHTML = `${dots}<div class="qbody"><h2>Les pays faits pour toi</h2><p class="muted" style="margin:-6px 0 18px">Le pourcentage d’un pays est celui de sa meilleure université. Ouvre un pays pour voir la compatibilité de chacune.</p><div class="res">${top.map(paysCard).join('')}</div>
+    <details class="qz-more"><summary>Voir tous les pays (${all.length})</summary><div class="res" style="margin-top:14px">${all.slice(5).map((c, i) => paysCard(c, i + 5)).join('')}</div></details></div>
+    <p class="q-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tes réponses sont enregistrées : chaque université a maintenant son propre pourcentage dans le comparateur.</p>
     <div class="qnav"><button class="btn btn-ghost btn-sm" id="q-redo">Refaire le quiz</button>${picked.length >= 2 ? '<button class="btn btn-primary btn-sm" id="q-tocmp">Revenir à mon face-à-face</button>' : '<span></span>'}</div>
-    <p class="qsrc">Loyers, budgets et durées de vol sont des estimations indicatives d'EasyExchange. Questions inspirées de Mazzarol & Soutar (2002), de l'Erasmus+ Higher Education Impact Study (Commission européenne, 2019), de Ward & Kennedy (1999), d'Oberg (1960), de Hofstede et de Ward, Bochner & Furnham (2001).</p>`;
+    <p class="qsrc">Le pourcentage combine le pays (région, distance, climat, sécurité, loyer, visa…) et l’université elle-même (notes des étudiants partis, labels AACSB/EQUIS/AMBA, classements FT et QS, langue et dépenses réelles, charge de travail, témoignages). Les réponses « Peu importe » ne comptent pas. Loyers, budgets et durées de vol sont des estimations indicatives. Questions inspirées de Mazzarol & Soutar (2002), de l’Erasmus+ Higher Education Impact Study (Commission européenne, 2019), de Ward & Kennedy (1999), d’Oberg (1960), de Hofstede et des enquêtes Eurostudent.</p>`;
 }
 function show(v){
   ['comparer', 'quiz'].forEach(x => { $('v-' + x).hidden = x !== v; $('s-' + x).setAttribute('aria-selected', x === v); });
@@ -404,11 +437,17 @@ $('t-grid').addEventListener('change', e => { const n = e.target.dataset.n; if (
 $('t-go').addEventListener('click', () => renderCompare(true));
 $('t-clear').addEventListener('click', () => { picked = []; renderTray(); renderGrid(); $('t-cmp').innerHTML = ''; });
 $('t-quiz').addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.i !== undefined) { ans[QS[step].k] = QS[step].o[+t.dataset.i][1]; t.classList.add('sel'); setTimeout(() => { step++; if (step >= QS.length) { useQuiz = true; prioTouched = false; } saveQuiz(); renderQuiz(); if (step >= QS.length) { $('t-sort').querySelector('[value=moi]').hidden = false; $('t-sort').value = 'moi'; renderGrid(); if ($('t-cmp').innerHTML) renderCompare(); } }, 180); return; }
+  const done = () => { step++; if (step >= QS.length) { useQuiz = true; prioTouched = false; openPays = null; FIT.clear(); } saveQuiz(); renderQuiz(); if (step >= QS.length) { $('t-sort').querySelector('[value=moi]').hidden = false; $('t-sort').value = 'moi'; renderGrid(); if ($('t-cmp').innerHTML) renderCompare(); $('t-quiz').scrollIntoView({behavior: 'smooth', block: 'start'}); } };
+  const q = QS[step];
+  if (t.dataset.i !== undefined) { ans[q.k] = q.o[+t.dataset.i][1]; t.classList.add('sel'); setTimeout(done, 180); return; }
+  if (t.dataset.m !== undefined) { const cur = new Set(ans[q.k] || []); cur.has(t.dataset.m) ? cur.delete(t.dataset.m) : cur.add(t.dataset.m); ans[q.k] = [...cur]; saveQuiz(); renderQuiz(); return; }
+  if (t.dataset.any !== undefined) { ans[q.k] = []; t.classList.add('sel'); setTimeout(done, 180); return; }
+  if (t.id === 'q-next') { done(); return; }
   if (t.id === 'q-back') { step--; saveQuiz(); renderQuiz(); return; }
-  if (t.id === 'q-redo') { step = 0; ans = {}; saveQuiz(); renderQuiz(); renderGrid(); if ($('t-cmp').innerHTML) renderCompare(); return; }
+  if (t.id === 'q-redo') { step = 0; ans = {}; openPays = null; FIT.clear(); saveQuiz(); renderQuiz(); renderGrid(); if ($('t-cmp').innerHTML) renderCompare(); return; }
   if (t.id === 'q-tocmp') { show('comparer'); renderCompare(true); return; }
-  if (t.dataset.pays) { $('t-q').value = ''; $('t-zone').value = PAYS[t.dataset.pays].zone; fillPays(); $('t-pays').value = t.dataset.pays; $('t-sort').value = 'globale'; shown = PAGE; renderGrid(); show('comparer'); $('v-comparer').scrollIntoView({behavior: 'smooth'}); } });
+  if (t.dataset.open) { openPays = openPays === t.dataset.open ? null : t.dataset.open; renderQuiz(); const c = [...$('t-quiz').querySelectorAll('[data-open]')].find(b => b.dataset.open === t.dataset.open); if (c) c.closest('.resc').scrollIntoView({behavior: 'smooth', block: 'nearest'}); return; }
+  if (t.dataset.pays) { $('t-q').value = ''; $('t-zone').value = PAYS[t.dataset.pays].zone; fillPays(); $('t-pays').value = t.dataset.pays; $('t-sort').value = 'moi'; shown = PAGE; renderGrid(); show('comparer'); $('v-comparer').scrollIntoView({behavior: 'smooth'}); } });
 addEventListener('hashchange', () => show(location.hash === '#quiz' ? 'quiz' : 'comparer'));
 function start(stats){
   build(stats || {});
