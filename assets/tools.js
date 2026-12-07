@@ -105,7 +105,7 @@ function passF(u){
 const OUT = {budget: v => v >= 2000 ? 'peu importe' : `${v} € max`, rent: v => v >= 1100 ? 'peu importe' : `${v} € max`, km: v => v >= 19000 ? 'peu importe' : `${Math.round(v).toLocaleString('fr-FR')} km max (~${Math.max(1, Math.round(v / 800 + 1))} h de vol)`, temo: v => v ? `${v} témoignage${v > 1 ? 's' : ''}` : 'peu importe'};
 function activeF(){   // [libellé, fonction pour retirer]
   const a = [], L = (t, f) => a.push([t, f]);
-  NOTE_K.forEach(([k, l]) => F.n[k] && L(`${l} ≥ ${F.n[k].toLocaleString('fr-FR')}`, () => F.n[k] = 0));
+  NOTE_K.forEach(([k, l]) => F.n[k] && L(`${l} : ${F.n[k].toLocaleString('fr-FR')} ★ et +`, () => F.n[k] = 0));
   if (F.noted) L('Notées', () => F.noted = false);
   if (F.budget < 2000) L(`Budget ≤ ${F.budget} €`, () => F.budget = 2000);
   if (F.rent < 1100) L(`Loyer ≤ ${F.rent} €`, () => F.rent = 1100);
@@ -124,7 +124,8 @@ function activeF(){   // [libellé, fonction pour retirer]
 }
 function syncF(){   // remet le panneau dans l'état de F
   const box = $('flt'); if (!box) return;
-  $('flt-notes').innerHTML = NOTE_K.map(([k, l]) => `<div class="flt-r"><label for="flt-n-${k}">${l} <b>${F.n[k] ? '≥ ' + F.n[k].toLocaleString('fr-FR') + ' ★' : 'toutes'}</b></label><input type="range" id="flt-n-${k}" data-note="${k}" min="0" max="5" step="0.5" value="${F.n[k]}"></div>`).join('');
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+  $('flt-notes').innerHTML = NOTE_K.map(([k, l]) => `<div class="flt-st"><span class="flt-st-l" id="flt-sl-${k}">${l}</span><div class="flt-stars" role="group" aria-labelledby="flt-sl-${k}">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-star="${k}" data-sv="${v}" class="${F.n[k] >= v ? 'on' : ''}" aria-pressed="${F.n[k] >= v}" aria-label="${v} étoile${v > 1 ? 's' : ''} minimum">${STAR}</button>`).join('')}</div><b>${F.n[k] ? F.n[k] + ' ★ et +' : 'toutes'}</b></div>`).join('');
   box.querySelectorAll('input[type=range][data-f]').forEach(r => { r.value = F[r.dataset.f]; const o = box.querySelector(`[data-out="${r.dataset.f}"]`); if (o) o.textContent = OUT[r.dataset.f](+r.value); });
   box.querySelectorAll('input[type=checkbox][data-f]').forEach(c => c.checked = !!F[c.dataset.f]);
   box.querySelectorAll('[data-multi]').forEach(gp => gp.querySelectorAll('button').forEach(b => { const on = F[gp.dataset.multi].includes(b.dataset.v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
@@ -142,12 +143,12 @@ function initF(){
   $('flt-reset').addEventListener('click', () => { F = F0(); changedF(); });
   box.addEventListener('input', e => {
     const t = e.target;
-    if (t.dataset.note) { F.n[t.dataset.note] = +t.value; const b = t.previousElementSibling.querySelector('b'); b.textContent = F.n[t.dataset.note] ? '≥ ' + F.n[t.dataset.note].toLocaleString('fr-FR') + ' ★' : 'toutes'; saveF(); shown = PAGE; renderGrid(); const act = activeF(); $('flt-n').hidden = !act.length; $('flt-n').textContent = act.length; return; }
     if (t.type === 'range' && t.dataset.f) { F[t.dataset.f] = +t.value; changedF(); }
     if (t.type === 'checkbox' && t.dataset.f) { F[t.dataset.f] = t.checked; changedF(); }
   });
-  box.addEventListener('change', e => { if (e.target.dataset.note) changedF(); });
   box.addEventListener('click', e => {
+    const st = e.target.closest('button[data-star]');
+    if (st) { const k = st.dataset.star, v = +st.dataset.sv; F.n[k] = F.n[k] === v ? 0 : v; changedF(); return; }
     const b = e.target.closest('button[data-v]'); if (!b) return;
     const m = b.parentElement.dataset.multi, o = b.parentElement.dataset.one;
     if (m) F[m] = F[m].includes(b.dataset.v) ? F[m].filter(x => x !== b.dataset.v) : [...F[m], b.dataset.v];
