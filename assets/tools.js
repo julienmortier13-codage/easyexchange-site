@@ -313,14 +313,16 @@ const QS = [
    o: [['Proche de la France', 1], ['Dépaysant, sans être déroutant', 2], ['Le grand saut, je veux tout découvrir', 3], IMP]},
   {t: 'Côté météo, tu préfères…', k: 'climat', w: .7, lvl: 'pays', why: "Le climat fait partie de l’« environnement » qui attire les étudiants (Mazzarol & Soutar, 2002).",
    o: [['Du soleil la plupart du temps', 'soleil'], ['Vivre de vraies saisons', 'saisons'], IMP]},
-  {t: 'La sécurité au quotidien, c’est…', k: 'sec', w: 1, lvl: 'pays', why: "La sécurité perçue fait partie des critères de choix les plus cités par les étudiants et leurs familles (Mazzarol & Soutar, 2002).",
+  {t: 'La sécurité au quotidien, c’est…', k: 'sec', w: 1.2, lvl: 'pays', why: "La sécurité perçue fait partie des critères de choix les plus cités par les étudiants et leurs familles (Mazzarol & Soutar, 2002). Le site croise la couleur officielle de France Diplomatie (vert ou jaune) et ce que racontent les étudiants sur la vie de tous les jours.",
    o: [['Essentiel : je veux être tranquille partout', 3], ['Important, mais je sais rester prudent', 2], IMP]},
   {t: 'Quel loyer mensuel peux-tu payer ?', k: 'rent', w: 1.8, lvl: 'pays', why: "Le logement est le premier poste de dépense des étudiants (enquêtes Eurostudent).",
    o: [['Moins de 400 €', 399], ['De 400 à 599 €', 599], ['De 600 à 799 €', 799], ['De 800 à 999 €', 999], ['1 000 € ou plus', 'max'], ['Peu importe', ANY]]},
   {t: 'Et pour le reste du mois (courses, transports, sorties) ?', k: 'other', w: 1.1, lvl: 'uni', why: "Hors loyer, le coût de la vie varie du simple au triple selon les pays. Quand des étudiants ont donné leurs dépenses réelles, c’est ce chiffre qui compte.",
    o: [['Moins de 300 €', 299], ['De 300 à 499 €', 499], ['De 500 à 699 €', 699], ['700 € ou plus', 'max'], ['Peu importe', ANY]]},
-  {t: 'Veux-tu éviter les démarches de visa étudiant ?', k: 'visa', w: 1, lvl: 'pays', why: "Dans l’Union européenne, l’EEE et en Suisse, un étudiant français n’a pas besoin de visa : moins de papiers, moins de frais, moins d’attente.",
-   o: [['Oui, je préfère m’en passer', 'oui'], IMP]},
+  {t: 'Jusqu’où es-tu prêt à aller côté visa ?', k: 'visa', w: 1.1, lvl: 'pays', why: "D’après la fiche « Avant de partir » de chaque pays : en Europe, rien à faire ; ailleurs, cela va d’une simple formalité sur place à un dossier lourd (entretien au consulat, frais de plusieurs centaines d’euros, examens médicaux).",
+   o: [['Aucune démarche : je veux partir sans visa', 0], ['Des démarches simples, ça me va', 1], ['Un vrai visa étudiant, ok, mais pas un dossier très lourd', 2], IMP]},
+  {t: 'Et côté vaccins ?', k: 'vac', w: .5, lvl: 'pays', why: "D’après les recommandations santé de France Diplomatie et de l’Institut Pasteur reprises dans chaque fiche : vaccins de base partout, vaccins du voyageur (hépatite A, typhoïde, rage…) dans beaucoup de pays, fièvre jaune obligatoire dans quelques-uns.",
+   o: [['Je préfère n’avoir besoin que de mes vaccins habituels', 0], ['Quelques vaccins du voyageur, pas de problème', 1], IMP]},
   {t: 'La réputation internationale de l’école (accréditations, classements) ?', k: 'prestige', w: 1.4, lvl: 'uni', why: "Les accréditations AACSB, EQUIS, AMBA et les classements FT et QS sont des repères reconnus par les recruteurs. Ici, chaque université a ses propres labels.",
    o: [['Essentielle pour mon CV', 'ess'], ['Un plus, sans plus', 'plus'], IMP]},
   {t: 'Sur place, qu’est-ce qui compte le plus pour toi ?', k: 'place', w: 1.4, lvl: 'uni', multi: true, why: "Chaque université est notée par les étudiants déjà partis sur ces points : c’est ce qui départage deux universités d’un même pays.",
@@ -330,8 +332,8 @@ const QS = [
   {t: 'Veux-tu lire des témoignages d’étudiants déjà partis ?', k: 'temo', w: .7, lvl: 'uni', why: "Les recommandations d’anciens étudiants sont l’une des sources d’information les plus influentes dans le choix d’une destination (Mazzarol & Soutar, 2002).",
    o: [['Oui, j’en veux avant de choisir', 'oui'], IMP]}
 ];
-const WHY = {zone: 'dans ta région', vol: 'à la bonne distance', langue: 'la langue que tu veux', eng: 'adapté à ton anglais', dep: 'le bon dépaysement', climat: 'le climat que tu aimes', sec: 'la sécurité voulue', rent: 'loyer dans ton budget', other: 'quotidien abordable', visa: 'sans visa', prestige: 'école reconnue', place: 'bien notée sur ce qui compte pour toi', charge: 'la bonne charge de travail', temo: 'déjà des témoignages'};
-const QV = 2; // version du quiz : les anciennes réponses ne sont pas réutilisées
+const WHY = {zone: 'dans ta région', vol: 'à la bonne distance', langue: 'la langue que tu veux', eng: 'adapté à ton anglais', dep: 'le bon dépaysement', climat: 'le climat que tu aimes', sec: 'la sécurité voulue', rent: 'loyer dans ton budget', other: 'quotidien abordable', visa: 'des démarches de visa à ta portée', vac: 'les vaccins qui te vont', prestige: 'école reconnue', place: 'bien notée sur ce qui compte pour toi', charge: 'la bonne charge de travail', temo: 'déjà des témoignages'};
+const QV = 3; // version du quiz : les anciennes réponses ne sont pas réutilisées
 let step = 0, ans = {};
 // Réponses du quiz gardées (par compte) : elles comptent ensuite dans le comparateur.
 const QKEY = (() => { try { const ss = JSON.parse(localStorage.getItem('ee-session') || 'null'); return 'ee-quiz:' + (ss && ss.email || 'invite'); } catch (_) { return 'ee-quiz:invite'; } })();
@@ -353,10 +355,14 @@ function sub(u, k, v){
   if (k === 'eng') { if (v === 'aise') return null; const easy = u.langue === 'fr' || u.langue === 'es'; return v === 'moyen' ? (easy || u.anglais >= 3 ? 1 : .65) : (u.langue === 'fr' ? 1 : u.langue === 'es' ? .75 : u.anglais >= 4 ? .55 : .25); }
   if (k === 'dep') return 1 - Math.abs(u.dep - v) / 2;
   if (k === 'climat') return u.climat === v ? 1 : 0;
-  if (k === 'sec') return v === 3 ? (p.sec === 3 ? 1 : p.sec === 2 ? .45 : .1) : (p.sec >= 2 ? 1 : .45);
+  if (k === 'sec') { // couleur officielle France Diplomatie (vert / jaune) × sécurité au quotidien racontée par les étudiants (1 à 3)
+    const ok = p.vig !== 'jaune';
+    return v === 3 ? (ok ? (p.sec === 3 ? 1 : p.sec === 2 ? .7 : .35) : (p.sec === 3 ? .5 : p.sec === 2 ? .3 : .1))
+                   : (ok ? (p.sec >= 2 ? 1 : .7) : (p.sec >= 2 ? .8 : .45)); }
   if (k === 'rent') return p.rent <= v ? 1 : clamp01(1 - (p.rent - v) / 250);
   if (k === 'other') { const o = u.budgetReel ? Math.max(0, u.budget - p.rent) : p.other; return o <= v ? 1 : clamp01(1 - (o - v) / 250); }
-  if (k === 'visa') return NOVISA.has(u.pays) ? 1 : 0;
+  if (k === 'visa') { const d = p.visa - v; return d <= 0 ? 1 : d === 1 ? (v === 0 ? .4 : .5) : d === 2 ? .12 : 0; }
+  if (k === 'vac') return p.vac <= v ? 1 : p.vac - v === 1 ? .5 : 0;
   if (k === 'prestige') return v === 'ess' ? (u.car - 1) / 2 : .5 + (u.car - 1) / 4;
   if (k === 'place') return v.reduce((s, x) => s + N01(u, x), 0) / v.length;
   if (k === 'charge') { const c = CHG(u.charge); return c ? 1 - Math.abs(c - v) / 2 : .6; }
@@ -416,7 +422,7 @@ function renderQuiz(){
     <details class="qz-more"><summary>Voir tous les pays (${all.length})</summary><div class="res" style="margin-top:14px">${all.slice(5).map((c, i) => paysCard(c, i + 5)).join('')}</div></details></div>
     <p class="q-saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Tes réponses sont enregistrées : chaque université a maintenant son propre pourcentage dans le comparateur.</p>
     <div class="qnav"><button class="btn btn-ghost btn-sm" id="q-redo">Refaire le quiz</button>${picked.length >= 2 ? '<button class="btn btn-primary btn-sm" id="q-tocmp">Revenir à mon face-à-face</button>' : '<span></span>'}</div>
-    <p class="qsrc">Le pourcentage combine le pays (région, distance, climat, sécurité, loyer, visa…) et l’université elle-même (notes des étudiants partis, labels AACSB/EQUIS/AMBA, classements FT et QS, langue et dépenses réelles, charge de travail, témoignages). Les réponses « Peu importe » ne comptent pas. Loyers, budgets et durées de vol sont des estimations indicatives. Questions inspirées de Mazzarol & Soutar (2002), de l’Erasmus+ Higher Education Impact Study (Commission européenne, 2019), de Ward & Kennedy (1999), d’Oberg (1960), de Hofstede et des enquêtes Eurostudent.</p>`;
+    <p class="qsrc">Le pourcentage combine le pays (région, distance, climat, loyer, et d’après les fiches « Avant de partir » : vigilance France Diplomatie, démarches de visa et vaccins) et l’université elle-même (notes des étudiants partis, labels AACSB/EQUIS/AMBA, classements FT et QS, langue et dépenses réelles, charge de travail, témoignages). Les réponses « Peu importe » ne comptent pas. Loyers, budgets et durées de vol sont des estimations indicatives. Questions inspirées de Mazzarol & Soutar (2002), de l’Erasmus+ Higher Education Impact Study (Commission européenne, 2019), de Ward & Kennedy (1999), d’Oberg (1960), de Hofstede et des enquêtes Eurostudent.</p>`;
 }
 function show(v){
   ['comparer', 'quiz'].forEach(x => { $('v-' + x).hidden = x !== v; $('s-' + x).setAttribute('aria-selected', x === v); });
