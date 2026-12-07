@@ -253,8 +253,36 @@ $$('.flight').forEach(svg => {
   document.querySelectorAll('.acc-btn').forEach(a => { a.classList.add('on'); a.textContent = ini.toUpperCase() || '✓'; a.setAttribute('aria-label', 'Mon espace (' + (s.prenom || '') + ')'); a.title = 'Mon espace'; });
   document.querySelectorAll('[data-acc-label]').forEach(l => l.textContent = 'Mon espace · ' + (s.prenom || '')); })();
 
-// Photo de profil : gardée sur l'appareil (par compte), affichée partout où il y a les initiales.
+// Campus de départ : choisi dans Mon espace, il remplace « MRS » sur les billets et le point de départ du globe.
 window.EE = window.EE || {};
+window.EE.CAMPUS = [ // campus KEDGE (code façon aéroport, coordonnées pour le globe)
+  {id: 'marseille', n: 'Marseille', c: 'MRS', ll: [5.37, 43.30]}, {id: 'bordeaux', n: 'Bordeaux', c: 'BOD', ll: [-0.58, 44.84]},
+  {id: 'paris', n: 'Paris', c: 'PAR', ll: [2.35, 48.86]}, {id: 'toulon', n: 'Toulon', c: 'TLN', ll: [5.93, 43.12]},
+  {id: 'avignon', n: 'Avignon', c: 'AVN', ll: [4.81, 43.95]}, {id: 'bastia', n: 'Bastia', c: 'BIA', ll: [9.45, 42.70]},
+  {id: 'dakar', n: 'Dakar', c: 'DSS', ll: [-17.45, 14.69]}, {id: 'abidjan', n: 'Abidjan', c: 'ABJ', ll: [-4.01, 5.36]},
+  {id: 'shanghai', n: 'Shanghai', c: 'SHA', ll: [121.47, 31.23]}, {id: 'suzhou', n: 'Suzhou', c: 'SZV', ll: [120.62, 31.30]},
+  {id: 'mumbai', n: 'Mumbai', c: 'BOM', ll: [72.88, 19.08]}];
+const AIR = { // « Autre ville » : vrai code d'aéroport des grandes villes françaises (sinon les 3 premières lettres)
+  lyon: ['LYS', [4.84, 45.76]], nice: ['NCE', [7.26, 43.70]], toulouse: ['TLS', [1.44, 43.60]], nantes: ['NTE', [-1.55, 47.22]],
+  lille: ['LIL', [3.06, 50.63]], strasbourg: ['SXB', [7.75, 48.57]], montpellier: ['MPL', [3.88, 43.61]], rennes: ['RNS', [-1.68, 48.11]],
+  grenoble: ['GNB', [5.72, 45.19]], brest: ['BES', [-4.49, 48.39]], biarritz: ['BIQ', [-1.56, 43.48]], ajaccio: ['AJA', [8.74, 41.92]],
+  clermontferrand: ['CFE', [3.09, 45.78]], rouen: ['URO', [1.10, 49.44]], reims: ['RHE', [4.03, 49.26]], dijon: ['DIJ', [5.04, 47.32]],
+  tours: ['TUF', [0.69, 47.39]], pau: ['PUF', [-0.37, 43.30]], perpignan: ['PGF', [2.90, 42.70]], metz: ['ETZ', [6.18, 49.12]],
+  nancy: ['ETZ', [6.18, 48.69]], caen: ['CFR', [-0.37, 49.18]], limoges: ['LIG', [1.26, 45.83]], lehavre: ['LEH', [0.11, 49.49]]};
+window.EE.campus = {
+  key: () => { try { const s = JSON.parse(localStorage.getItem('ee-session') || 'null'); return s && s.email ? 'ee-campus:' + s.email : null; } catch (_) { return null; } },
+  get() { const k = this.key(); if (!k) return null; try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (!v) return null;
+    if (v.id && v.id !== 'autre') return window.EE.CAMPUS.find(c => c.id === v.id) || null;
+    if (v.id === 'autre' && v.n) { const key = v.n.normalize('NFD').replace(/[^A-Za-z]/g, '').toLowerCase(), a = AIR[key];
+      return {id: 'autre', n: v.n, c: a ? a[0] : (key.slice(0, 3).toUpperCase() || 'MRS'), ll: a ? a[1] : null}; }
+    return null; } catch (_) { return null; } },
+  set(v) { const k = this.key(); if (!k) return; try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (_) {} this.apply(); },
+  apply() { const c = this.get(); if (!c) return;
+    document.querySelectorAll('[data-dep]').forEach(el => { el.textContent = c.c; el.title = 'Départ : ' + c.n; }); }
+};
+window.EE.campus.apply();
+
+// Photo de profil : gardée sur l'appareil (par compte), affichée partout où il y a les initiales.
 window.EE.avatar = {
   key: () => { try { const s = JSON.parse(localStorage.getItem('ee-session') || 'null'); return s && s.email ? 'ee-avatar:' + s.email : null; } catch (_) { return null; } },
   get() { const k = this.key(); try { return k ? localStorage.getItem(k) : null; } catch (_) { return null; } },

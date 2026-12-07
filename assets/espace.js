@@ -24,8 +24,18 @@
   const pf = $('[data-form=profil]');
   pf.prenom.value = s.prenom || ''; pf.nom.value = s.nom || '';
   $('.me-school').textContent = s.school || ''; $('.me-mail').textContent = s.email || '';
+  // campus de départ
+  const cs = pf.campus, ca = pf.campus_autre;
+  if (cs) {
+    cs.innerHTML = EE.CAMPUS.map(c => `<option value="${c.id}">${c.n} (${c.c})</option>`).join('') + '<option value="autre">Autre ville…</option>';
+    let cur = null; try { cur = JSON.parse(localStorage.getItem(EE.campus.key()) || 'null'); } catch (_) {}
+    cs.value = cur && cur.id ? cur.id : 'marseille'; if (cur && cur.id === 'autre') ca.value = cur.n || '';
+    const sync = () => { ca.hidden = cs.value !== 'autre'; if (!ca.hidden) ca.focus(); };
+    cs.addEventListener('change', sync); ca.hidden = cs.value !== 'autre';
+  }
   pf.addEventListener('submit', e => { e.preventDefault();
     s.prenom = pf.prenom.value.trim().slice(0, 40); s.nom = pf.nom.value.trim().slice(0, 40);
+    if (cs) { const v = cs.value === 'autre' ? (ca.value.trim() ? {id: 'autre', n: ca.value.trim().slice(0, 40)} : null) : {id: cs.value}; EE.campus.set(v); }
     put('ee-session', s); head(); ok(pf, 'Enregistré'); });
 
   // ---- mon projet ----

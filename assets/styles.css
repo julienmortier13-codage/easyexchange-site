@@ -1254,3 +1254,7 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .rk-p .rco-sm .rco:not(:first-child){display:none}
 .ticket .fac{display:block;white-space:normal}
 @media(max-width:600px){.tkw .ticket .row{padding-right:0}.tkw .ticket .row>div{padding-right:44px}.tkw .ticket .row .rco-row,.tkw .ticket .row .fac{margin-right:-44px}.tkw .ticket .fac{white-space:nowrap}}
+@media(max-width:600px){.tkw .ticket .lg{width:62px;height:50px;padding:5px}.tkw .ticket .row{gap:10px}}
+/* campus de départ (Mon espace) */
+.me-campus{margin:14px 0 6px}.me-campus select.fq-in{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%234289d1%27 stroke-width=%272.5%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px;padding-right:44px;cursor:pointer}
+.me-campus input.fq-in{margin-top:8px}.me-campus .fq-h{margin:8px 0 0}
