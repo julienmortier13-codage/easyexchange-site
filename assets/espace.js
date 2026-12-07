@@ -65,7 +65,10 @@
     el.addEventListener('change', () => { prefs[el.dataset.pref] = el.checked; put(K.prefs, prefs);
       if (el.dataset.pref === 'motion') document.documentElement.classList.toggle('calm', el.checked);
       if (el.dataset.pref === 'globe') document.documentElement.classList.toggle('globe-still', el.checked);
-      if (el.dataset.pref === 'contact') contactPref(el.checked); }); });
+      if (el.dataset.pref === 'contact') contactPref(el.checked);
+      if (el.dataset.pref === 'nostats') { try { el.checked ? localStorage.setItem('umami.disabled', '1') : localStorage.removeItem('umami.disabled'); } catch (_) {} } }); });
+  // « Ne pas compter mes visites » : Umami lit lui-même umami.disabled, on garde la case alignée dessus
+  try { const ns = $('[data-pref="nostats"]'); if (ns) ns.checked = !!localStorage.getItem('umami.disabled'); } catch (_) {}
   function contactPref(on) {
     const API = document.documentElement.dataset.rappelApi || '', n = $('.me-contact-note');
     if (API) fetch(API, {method: 'POST', body: JSON.stringify({action: 'contact-pref', compte: s.email, accepte: on})}).catch(() => {});
