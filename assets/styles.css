@@ -205,7 +205,7 @@ h1,h2,h3,h4{margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
   mask:radial-gradient(circle var(--notch) at calc(100% - 112px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle var(--notch) at calc(100% - 112px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
 .ticket:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:var(--shadow-lg)}
 .ticket .main{padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px}
-.ticket .stub{width:112px;padding:20px 14px;border-left:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:var(--sky-50)}
+.ticket .stub{width:112px;padding:20px 14px;border-left:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:var(--sky-100);border-radius:0 var(--r) var(--r) 0;box-shadow:inset 0 1px var(--line),inset -1px 0 var(--line),inset 0 -1px var(--line)}
 .ticket .lg{width:78px;height:62px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);display:block;padding:7px;flex:none;overflow:hidden}
 .ticket .lg img{width:100%;height:100%;object-fit:contain}
 .ticket .row{display:flex;gap:14px;align-items:center}
