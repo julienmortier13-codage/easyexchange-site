@@ -240,10 +240,12 @@ $$('.flight').forEach(svg => {
   const upd = () => {
     const r = svg.getBoundingClientRect(); const k = Math.min(1, Math.max(0, 1 - (r.top + r.height * .3) / innerHeight));
     const p = path.getPointAtLength(k * L), p2 = path.getPointAtLength(Math.min(L, k * L + 2));
-    const a = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
-    plane.setAttribute('transform', `translate(${p.x},${p.y}) rotate(${a + 45})`);
+    // the SVG is stretched (preserveAspectRatio=none): undo the stretch so the plane keeps its shape, and aim it in screen space
+    const sx = r.width / 1200 || 1, sy = r.height / 500 || 1;
+    const a = Math.atan2((p2.y - p.y) * sy, (p2.x - p.x) * sx) * 180 / Math.PI;
+    plane.setAttribute('transform', `translate(${p.x},${p.y}) scale(${1 / sx},${1 / sy}) rotate(${a + 45})`);
   };
-  addEventListener('scroll', upd, {passive: true}); upd();
+  addEventListener('scroll', upd, {passive: true}); addEventListener('resize', upd); upd();
 });
 }
 
