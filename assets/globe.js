@@ -157,7 +157,7 @@ function frame(now) {
   // au zoom, le nom des pays apparaît à côté de leur point pour savoir où l'on est
   const la = Math.max(0, Math.min(1, (Z - 1.4) / .6));
   if (la > 0) {
-    ctx.font = `700 ${Math.round(11 + Math.min(3, Z - 1.4))}px "Plus Jakarta Sans", system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = `700 ${Math.round(11 + Math.min(3, Z - 1.4))}px "Bricolage Grotesque", system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const [m, q] of G.vis) { if (hover === m) continue;
       const x = q[0] + 8 * (1 + (Z - 1) * .18), y = q[1];
       ctx.globalAlpha = la * Math.min(1, (q[2] - .15) * 4);

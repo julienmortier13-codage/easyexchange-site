@@ -173,7 +173,7 @@
     (function f(now) { const t = now - t0; ctx.clearRect(0, 0, innerWidth, innerHeight);
       for (const p of P) { p.vy += .28; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - t / 1600); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }
       if (t < 1600) requestAnimationFrame(f); else cv.remove(); })(t0);
-    target.querySelector('.rk-card')?.animate([{transform: 'scale(1)'}, {transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 500, easing: 'cubic-bezier(.34,1.56,.64,1)'});
+    target.querySelector('.rk-card')?.animate([{transform: 'scale(1)'}, {transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 500, easing: 'cubic-bezier(.22,1,.36,1)'});
   }
 
   document.addEventListener('ee-favs', render);
