@@ -28,6 +28,7 @@ mailF.addEventListener('submit', async ev => {
   ev.preventDefault(); const v = mail.value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return err(mailF, 'Cette adresse ne semble pas valide.');
   if (PERSO.test(v)) return err(mailF, 'Utilise ton adresse mail d\'école, pas ton adresse perso.');
+  const cgu = $('#lg-cgu'); if (cgu && !cgu.checked) { cgu.focus(); return err(mailF, 'Coche la case pour accepter les conditions d\'utilisation.'); }
   err(mailF); const sc = schoolOf(v); if (!sc) return show('nope');
   const btn = mailF.querySelector('.lg-go'); btn.disabled = true; btn.classList.add('busy');
   // Avec un serveur, c'est lui qui crée et envoie le code ; sans serveur (aperçu), le code est tiré ici et affiché.

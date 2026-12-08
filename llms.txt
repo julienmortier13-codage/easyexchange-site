@@ -1,0 +1,27 @@
+# EasyExchange
+
+> Guide gratuit et communautaire des échanges universitaires des étudiants de KEDGE Business School : 95 témoignages d'étudiants partis en échange, des fiches sur 303 universités partenaires dans 54 pays, un comparateur et un quiz pour choisir sa destination. Site en français, édité à titre personnel et non commercial.
+
+Les témoignages décrivent l'expérience personnelle d'un étudiant à un moment donné (logement, budget, cours, vie sur place). Les notes, budgets et niveaux d'anglais affichés sont des estimations tirées des réponses au questionnaire. Les informations officielles (places, admission, visas) sont à vérifier auprès de l'école et des universités.
+
+## Pages principales
+
+- [Accueil](https://julienmortier13-codage.github.io/easyexchange-site/): présentation, globe des destinations, universités les plus documentées
+- [Destinations](https://julienmortier13-codage.github.io/easyexchange-site/destinations/): les 54 pays partenaires, par région, avec budget indicatif et témoignages
+- [Comparateur et quiz](https://julienmortier13-codage.github.io/easyexchange-site/trouve-ton-echange/): comparer jusqu'à 3 universités, quiz de 6 questions pour trouver un pays
+- [Partager son expérience](https://julienmortier13-codage.github.io/easyexchange-site/partage-ton-experience/): pourquoi et comment témoigner
+- [Le projet](https://julienmortier13-codage.github.io/easyexchange-site/le-projet/): pourquoi EasyExchange existe
+
+## Contenu détaillé
+
+- Fiches pays : https://julienmortier13-codage.github.io/easyexchange-site/destinations/{pays}/ (ex. [Canada](https://julienmortier13-codage.github.io/easyexchange-site/destinations/canada/)) et conseils pratiques avant le départ : https://julienmortier13-codage.github.io/easyexchange-site/destinations/{pays}/avant-de-partir/
+- Témoignages par université : https://julienmortier13-codage.github.io/easyexchange-site/temoignages/{universite}/ (ex. [HEC Montréal](https://julienmortier13-codage.github.io/easyexchange-site/temoignages/hec-montreal/))
+- Fiches universités (histoire, accréditations, classements) : https://julienmortier13-codage.github.io/easyexchange-site/universites/{universite}/ (ex. [Kobe University](https://julienmortier13-codage.github.io/easyexchange-site/universites/kobe-university/))
+- Liste complète des pages : [sitemap.xml](https://julienmortier13-codage.github.io/easyexchange-site/sitemap.xml)
+
+## Informations légales
+
+- [Mentions légales](https://julienmortier13-codage.github.io/easyexchange-site/mentions-legales/)
+- [Politique de confidentialité](https://julienmortier13-codage.github.io/easyexchange-site/confidentialite/)
+- [Conditions d'utilisation](https://julienmortier13-codage.github.io/easyexchange-site/cgu/)
+- Contact : easyexchange2223@gmail.com

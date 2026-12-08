@@ -50,7 +50,8 @@
       + '<p class="muted">' + esc(to.name) + ' la reçoit par e-mail et te répond ici. Vous ne voyez pas vos adresses respectives.</p>'
       + '<form class="q-form"><label class="fq-t" for="q-txt">Ta question</label>'
       + '<textarea class="fq-in" id="q-txt" rows="5" maxlength="1200" required placeholder="Ex. : Comment as-tu trouvé ton logement ? Quel quartier conseilles-tu ?"></textarea>'
-      + '<label class="aff-chk"><input type="checkbox" checked> Si ' + esc(to.name) + ' est d\'accord, la question et sa réponse peuvent être publiées sous son témoignage, sans mon nom, pour aider les suivants.</label>'
+      + '<label class="aff-chk"><input type="checkbox"> Si ' + esc(to.name) + ' est d\'accord, la question et sa réponse peuvent être publiées sous son témoignage, sans mon nom, pour aider les suivants.</label>'
+      + '<p class="muted q-priv">Ta question est transmise par e-mail, sans ton adresse. <a href="' + (document.body.dataset.root || '../') + 'confidentialite/">Confidentialité</a></p>'
       + '<p class="q-err" role="status"></p>'
       + '<div class="avc-acts"><button type="button" class="btn btn-ghost btn-sm" data-close>Annuler</button><button class="btn btn-primary btn-sm" type="submit">Envoyer</button></div></form>');
     const ta = m.box.querySelector('textarea'); ta.focus();
@@ -151,7 +152,7 @@
       const m = modal('Répondre', '<span class="kicker">Ce que voit ' + esc(t.to.name) + '</span><h2 class="h3">Un étudiant te pose une question sur ' + esc(t.to.uni) + '</h2>'
         + '<blockquote class="q-quote">' + esc(lastQ.t) + '</blockquote>'
         + '<form class="q-form"><label class="fq-t" for="q-ans">Ta réponse</label><textarea class="fq-in" id="q-ans" rows="5" required></textarea>'
-        + (t.pub ? '<label class="aff-chk"><input type="checkbox" checked> Ma réponse peut être publiée sous mon témoignage (l\'étudiant a accepté, sans son nom)</label>' : '')
+        + (t.pub ? '<label class="aff-chk"><input type="checkbox"> Ma réponse peut être publiée sous mon témoignage (l\'étudiant a accepté, sans son nom)</label>' : '')
         + '<div class="avc-acts"><button type="button" class="btn btn-ghost btn-sm" data-close>Annuler</button><button class="btn btn-primary btn-sm" type="submit">Envoyer ma réponse</button></div></form>');
       m.box.querySelector('textarea').focus();
       m.box.querySelector('form').addEventListener('submit', e => { e.preventDefault();

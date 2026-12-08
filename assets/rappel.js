@@ -36,10 +36,10 @@
   // ---- Mon espace : formulaire ----
   const f = $('[data-form=affect]');
   if (f) {
-    const a = read() || {rappel: true};
+    const a = read() || {};
     const d = f.elements.date, x = f.elements.inconnue, r = f.elements.rappel, note = f.querySelector('.aff-note');
     const t = today(); d.min = iso(t); d.max = iso(new Date(t.getFullYear() + 2, t.getMonth(), t.getDate()));
-    d.value = a.date || ''; x.checked = !!a.inconnue; r.checked = a.rappel !== false;
+    d.value = a.date || ''; x.checked = !!a.inconnue; r.checked = !!a.rappel;  // consentement : jamais coché par défaut
     const sync = () => { d.disabled = x.checked; r.closest('.me-tog').classList.toggle('off', x.checked); r.disabled = x.checked; };
     x.addEventListener('change', sync); sync();
     if (note) note.hidden = !!API;
@@ -67,13 +67,13 @@
       + '<p class="aff-p">Le jour où tu sauras dans quelle université partenaire tu pars. Donne-la-nous et on te prévient chaque semaine du temps qu\'il te reste, pour que tes vœux soient prêts à temps.</p>'
       + '<div class="aff-step aff-1"><button type="button" class="btn btn-primary btn-sm" data-a="oui">Oui, je la connais</button><button type="button" class="btn btn-ghost btn-sm" data-a="non">Pas encore</button></div>'
       + '<form class="aff-step aff-2" hidden><label class="fq-t" for="aff-d">Ma date d\'affectation</label><input class="fq-in" type="date" id="aff-d" required min="' + iso(t) + '" max="' + iso(new Date(t.getFullYear() + 2, t.getMonth(), t.getDate())) + '">'
-      + '<label class="aff-chk"><input type="checkbox" checked> Un petit rappel chaque lundi jusqu\'au jour J</label>'
+      + '<label class="aff-chk"><input type="checkbox"> Un petit rappel chaque lundi jusqu\'au jour J</label>'
       + '<button class="btn btn-primary btn-sm" type="submit">Enregistrer</button><span class="aff-err" role="status"></span></form>'
       + '<p class="aff-step aff-3" hidden></p>';
     document.body.appendChild(w);
     requestAnimationFrame(() => w.classList.add('in'));
     const close = () => { w.classList.remove('in'); setTimeout(() => w.remove(), 400); document.removeEventListener('keydown', esc); };
-    const later = days => { const b = read() || {rappel: true}; b.snooze = Date.now() + days * DAY; if (!b.date || left(b) < 0) { b.date = ''; b.inconnue = true; } write(b); };
+    const later = days => { const b = read() || {}; b.snooze = Date.now() + days * DAY; if (!b.date || left(b) < 0) { b.date = ''; b.inconnue = true; } write(b); };
     const esc = e => { if (e.key === 'Escape') { later(3); close(); } };
     document.addEventListener('keydown', esc);
     w.querySelector('.aff-x').onclick = () => { later(3); close(); };
