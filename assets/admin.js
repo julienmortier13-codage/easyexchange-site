@@ -7,8 +7,8 @@
   const $main = app.querySelector('.adm-main'), $tabs = app.querySelector('.adm-tabs'), $list = app.querySelector('.adm-list'), $status = app.querySelector('.adm-status');
   const ST = [['En attente', 'À valider'], ['Publié', 'Publiés'], ['Refusé', 'Refusés']];
   const LONG = ['demarche', 'logement_recit', 'amis', 'cours_recit', 'recommandation', 'conseil', 'souvenir'];
-  let pw = '', items = [], fields = [], tab = 'En attente';
-  const ss = { get() { try { return sessionStorage.getItem('ee-admin') || ''; } catch (e) { return ''; } }, set(v) { try { v ? sessionStorage.setItem('ee-admin', v) : sessionStorage.removeItem('ee-admin'); } catch (e) {} } };
+  let token = '', nonce = '', items = [], fields = [], tab = 'En attente';
+  try { sessionStorage.removeItem('ee-admin'); } catch (e) {} // ancien stockage du mot de passe : effacé
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
   if (!API || /claudeusercontent\.com$|claude\.ai$/.test(location.hostname)) {
@@ -18,7 +18,7 @@
   }
 
   async function call(body) {
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'admin', password: pw }, body)) });
+    const r = await fetch(API, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', body: JSON.stringify(Object.assign({ action: 'admin', token }, body)) });
     return r.json();
   }
 
@@ -114,22 +114,31 @@
     } catch (e) { $status.textContent = 'Impossible de joindre le serveur.'; btn.disabled = false; btn.textContent = old; }
   }
 
-  function logout(msg) {
-    pw = ''; ss.set(''); $main.hidden = true; $login.hidden = false; $msg.textContent = msg || ''; $pw.value = ''; $pw.focus();
+  const $lbl = $login.querySelector('label');
+  function step(code) { // étape 1 : mot de passe ; étape 2 : code reçu par e-mail
+    $lbl.textContent = code ? 'Code à 6 chiffres reçu par e-mail' : 'Mot de passe admin';
+    $pw.type = code ? 'text' : 'password'; $pw.inputMode = code ? 'numeric' : ''; $pw.autocomplete = code ? 'one-time-code' : 'current-password';
+    $pw.maxLength = code ? 6 : 200; $pw.value = ''; $pw.focus();
+  }
+  function logout(msg, remote) {
+    if (remote && token) call({ op: 'logout' }).catch(() => {});
+    token = ''; nonce = ''; items = []; $list.innerHTML = ''; $main.hidden = true; $login.hidden = false; $msg.textContent = msg || ''; step(false);
   }
 
   $login.addEventListener('submit', async ev => {
     ev.preventDefault();
-    pw = $pw.value; $msg.textContent = 'Connexion…';
+    const btn = $login.querySelector('button'), v = $pw.value.trim();
+    btn.disabled = true; $msg.textContent = nonce ? 'Vérification…' : 'Connexion…';
     try {
-      const res = await call({ op: 'list' });
-      if (!res.ok) { $msg.textContent = res.error || 'Erreur.'; pw = ''; return; }
-      ss.set(pw); $msg.textContent = ''; $login.hidden = true; $main.hidden = false;
-      items = res.items || []; fields = res.fields || []; render();
-    } catch (e) { $msg.textContent = 'Impossible de joindre le serveur.'; pw = ''; }
+      const res = nonce ? await call({ op: 'verify', nonce, code: v }) : await call({ op: 'login', password: $pw.value });
+      if (!res.ok) { $msg.textContent = res.error || 'Erreur.'; if (nonce && /expir|Reconnecte/.test(res.error || '')) { nonce = ''; step(false); } else $pw.select(); return; }
+      if (res.step === 'code') { nonce = res.nonce; step(true); $msg.textContent = 'Code envoyé à l’adresse admin.'; return; }
+      token = res.token; nonce = ''; // jeton gardé en mémoire seulement : recharger la page déconnecte $msg.textContent = ''; $pw.value = '';
+      $login.hidden = true; $main.hidden = false; load();
+    } catch (e) { $msg.textContent = 'Impossible de joindre le serveur.'; }
+    finally { btn.disabled = false; }
   });
   app.querySelector('[data-refresh]').addEventListener('click', () => load());
-  app.querySelector('[data-logout]').addEventListener('click', () => logout());
-  const saved = ss.get();
-  if (saved) { pw = saved; $login.hidden = true; $main.hidden = false; load(); }
+  app.querySelector('[data-logout]').addEventListener('click', () => logout('', true));
+
 })();
