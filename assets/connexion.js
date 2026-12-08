@@ -35,6 +35,7 @@ mailF.addEventListener('submit', async ev => {
   const r = API ? await call({ action: 'code', compte: v }) : await new Promise(ok => setTimeout(() => ok({ ok: true }), 700));
   btn.disabled = false; btn.classList.remove('busy');
   if (!r || !r.ok) return err(mailF, (r && r.error) || 'Envoi impossible pour le moment. Réessaie dans un instant.');
+  pending.demande = r.demande || '';   // identifiant secret de cette demande : le serveur l'exige avec le code
   codeF.querySelector('.lg-to').textContent = v;
   const demo = codeF.querySelector('.lg-demo'); demo.hidden = !!API;
   demo.innerHTML = 'Version de démonstration : ton code est <b>' + pending.code.replace(/(\d{3})/, '$1 ') + '</b>';
@@ -54,7 +55,7 @@ boxes.forEach((b, i) => {
 codeF.addEventListener('submit', async ev => {
   ev.preventDefault(); const c = boxes.map(b => b.value).join('');
   if (c.length < 6) return err(codeF, 'Entre les 6 chiffres du code.');
-  const r = !pending ? null : API ? await call({ action: 'verifier', compte: pending.email, code: c }) : (c === pending.code ? { ok: true } : null);
+  const r = !pending ? null : API ? await call({ action: 'verifier', compte: pending.email, code: c, demande: pending.demande }) : (c === pending.code ? { ok: true } : null);
   if (!r || !r.ok) { err(codeF, (r && r.error) || 'Ce code ne correspond pas. Vérifie le dernier mail reçu.'); codeF.querySelector('.lg-otp').classList.add('shake'); setTimeout(() => codeF.querySelector('.lg-otp').classList.remove('shake'), 500); return; }
   const n = nameFrom(pending.email);
   // jeton : la seule preuve que le serveur accepte pour agir au nom de cet étudiant (questions, rappels, réglages)
