@@ -403,6 +403,11 @@ function renderQuiz(){
       <div class="qnav">${step ? '<button class="btn btn-ghost btn-sm" id="q-back">Retour</button>' : '<span></span>'}${q.multi ? `<button class="btn btn-primary btn-sm" id="q-next" ${(cur || []).length ? '' : 'disabled'}>Valider</button>` : '<span>Un clic pour passer à la suite</span>'}</div>`;
     return;
   }
+  if (!Object.values(ans).some(v => v !== ANY && !(Array.isArray(v) && !v.length))) {
+    box.innerHTML = `${dots}<div class="qbody"><h2>Tout te va ? Alors tout est possible.</h2><p class="muted" style="margin:-6px 0 18px">Tu as répondu « peu importe » à chaque question : sans aucun critère, toutes les universités se valent pour le quiz. Réponds au moins à une ou deux questions qui comptent pour toi, ou explore directement le comparateur.</p>
+    <div class="qnav"><button class="btn btn-primary btn-sm" id="q-redo">Refaire le quiz</button><a class="btn btn-ghost btn-sm" href="#comparer">Explorer le comparateur</a></div></div>`;
+    return;
+  }
   FIT.clear();
   const all = paysRes(), top = all.slice(0, 5);
   const uniRow = (x, i) => `<a class="qz-u" href="${x.u.turl ? href(x.u.turl) : href('destinations/' + x.u.cslug + '/')}" style="--i:${i}">${ring(x.pct)}<span class="qz-ut"><b>${esc(x.u.nom)}</b>${x.u.fac ? `<small>${esc(x.u.fac)}</small>` : ''}${window.recoHTML ? recoHTML(x.u.raw, true) : ''}<em>${esc(x.why.slice(0, 3).join(' · ') || 'le meilleur compromis sur tes critères')}</em></span><span class="qz-go" aria-hidden="true">→</span></a>`;
