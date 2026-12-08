@@ -2,13 +2,15 @@
 // Tant qu'aucun serveur n'est branché (data-api vide), le code est affiché à l'écran (mode démo).
 (() => {
 const card = document.querySelector('.lg-card'); if (!card) return;
-const SCHOOLS = JSON.parse(card.dataset.schools || '{}'), API = card.dataset.api || '';
+const SCHOOLS = JSON.parse(card.dataset.schools || '{}'), API = card.dataset.api || document.documentElement.dataset.rappelApi || '';  // même script Google que les rappels et les questions
 const KEY = 'ee-session';
 const call = body => fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
 const $ = (s, el = card) => el.querySelector(s), steps = [...card.querySelectorAll('.lg-step')];
 const mailF = $('[data-s="mail"]'), codeF = $('[data-s="code"]'), mail = $('#lg-mail'), boxes = [...codeF.querySelectorAll('.lg-otp input')];
 let pending = null;
-const NEXT = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^\/(?!\/)/.test(n) && !/connexion\//.test(n) ? n : ''; })(); // {email, school, code}
+// Retour après connexion : seulement vers une page de ce site (une adresse comme « /\\autre-site.com » est refusée).
+const NEXT = (() => { const n = new URLSearchParams(location.search).get('next') || ''; if (!n) return '';
+  try { const u = new URL(n, location.origin); return u.origin === location.origin && !/connexion\//.test(u.pathname) ? u.pathname + u.search + u.hash : ''; } catch (_) { return ''; } })(); // {email, school, code}
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (_) { return null; } },
   set(v) { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (_) {} } };
 function show(name) {

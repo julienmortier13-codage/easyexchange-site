@@ -169,6 +169,7 @@
 
   /* ---------- envoi ---------- */
   const API = form.dataset.api || '';
+  let jeton = '';   // jeton de session : le serveur refuse un témoignage sans lui
   const PREVIEW = /claudeusercontent\.com$|claude\.ai$/.test(location.hostname);
   function payload() {
     const d = {};
@@ -185,7 +186,7 @@
       if (kind === 'number' && v) v = v.replace(/\s/g, '').replace(',', '.');
       d[k] = v;
     });
-    try { const ss = JSON.parse(localStorage.getItem('ee-session') || 'null'); if (ss && ss.email) d.compte = ss.email; } catch (_) {}
+    try { const ss = JSON.parse(localStorage.getItem('ee-session') || 'null'); if (ss && ss.email) { d.compte = ss.email; jeton = ss.jeton || ''; } } catch (_) {}
     return d;
   }
   function end(kind, msg) {
@@ -212,7 +213,7 @@
     const ctrl = 'AbortController' in window ? new AbortController() : null;
     const t = setTimeout(() => ctrl && ctrl.abort(), 25000);
     try {
-      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'submit', data: payload(), hp: (form.querySelector('[name=hp_site]') || {}).value || '' }), signal: ctrl ? ctrl.signal : undefined });
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'submit', data: payload(), jeton, hp: (form.querySelector('[name=hp_site]') || {}).value || '' }), signal: ctrl ? ctrl.signal : undefined });
       const res = await r.json();
       clearTimeout(t);
       if (res && res.ok) end('done');

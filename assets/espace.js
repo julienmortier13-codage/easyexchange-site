@@ -98,7 +98,11 @@
     if (a === 'wipe-no') box.querySelector('.me-confirm').hidden = true;
     if (a === 'wipe-yes') { EE.favs.write([]); try { localStorage.removeItem(K.rank); } catch (_) {} box.querySelector('.me-confirm').hidden = true; render(); document.querySelectorAll('[data-fav]').forEach(x => x.classList.remove('on')); ok(box, 'Favoris et liste de vœux effacés'); }
   });
-  root.querySelector('[data-logout]').addEventListener('click', () => { try { localStorage.removeItem('ee-session'); } catch (_) {} location.replace(EE.href('connexion/')); });
+  root.querySelector('[data-logout]').addEventListener('click', async () => {
+    // côté serveur : invalide tous les jetons de ce compte (un jeton copié ailleurs ne sert plus à rien)
+    const API = document.documentElement.dataset.rappelApi || '';
+    if (API && s && s.jeton) await fetch(API, {method: 'POST', body: JSON.stringify({action: 'deconnexion', compte: s.email, jeton: s.jeton})}).catch(() => {});
+    try { localStorage.removeItem('ee-session'); } catch (_) {} location.replace(EE.href('connexion/')); });
 
   // onglets : surligne la section visible
   const tabs = $$('.me-tabs a'); const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.getAttribute('href') === '#' + en.target.id)); }), {rootMargin: '-40% 0px -55% 0px'});
