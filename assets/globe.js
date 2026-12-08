@@ -154,18 +154,6 @@ function frame(now) {
     ctx.beginPath(); ctx.arc(q[0], q[1], (big ? 7 : 3.4) * (1 + (Z - 1) * .18), 0, Math.PI * 2);
     ctx.fillStyle = m.t ? '#1f5796' : '#fff'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = m.t ? '#fff' : '#4289d1'; ctx.stroke();
   }
-  // au zoom, le nom des pays apparaît à côté de leur point pour savoir où l'on est
-  const la = Math.max(0, Math.min(1, (Z - 1.4) / .6));
-  if (la > 0) {
-    ctx.font = `700 ${Math.round(11 + Math.min(3, Z - 1.4))}px "Bricolage Grotesque", system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    for (const [m, q] of G.vis) { if (hover === m) continue;
-      const x = q[0] + 8 * (1 + (Z - 1) * .18), y = q[1];
-      ctx.globalAlpha = la * Math.min(1, (q[2] - .15) * 4);
-      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.strokeText(m.n, x, y);
-      ctx.fillStyle = '#0d2e52'; ctx.fillText(m.n, x, y);
-    }
-    ctx.globalAlpha = 1;
-  }
   if (hover) {
     const q = proj(hover.ll[0], hover.ll[1]);
     if (q[2] < .15) { hover = null; sel = null; showTip(null); }
