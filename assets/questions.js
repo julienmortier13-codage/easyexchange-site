@@ -12,7 +12,7 @@
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const when = t => { const d = (Date.now() - t) / 6e4; return d < 1 ? 'à l\'instant' : d < 60 ? 'il y a ' + Math.round(d) + ' min' : d < 1440 ? 'il y a ' + Math.round(d / 60) + ' h' : new Date(t).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'}); };
   const read = () => get(KEY, []), write = l => { put(KEY, l); badge(); document.dispatchEvent(new CustomEvent('ee-q')); };
-  const post = body => API ? fetch(API, {method: 'POST', body: JSON.stringify(Object.assign({compte: s.email, prenom: s.prenom || ''}, body))}).then(r => r.json()).catch(() => null) : Promise.resolve(null);
+  const post = body => API ? fetch(API, {method: 'POST', body: JSON.stringify(Object.assign({compte: s.email, jeton: s.jeton || '', prenom: s.prenom || ''}, body))}).then(r => r.json()).then(r => { if (r && r.auth === false) { localStorage.removeItem('ee-session'); location.href = window.EE.href('connexion/') + '?next=' + encodeURIComponent(location.pathname); } return r; }).catch(() => null) : Promise.resolve(null);
   const unread = () => read().filter(t => !t.read && !t.reported).length;
 
   // ---- pastille « non lu » sur le bouton du compte et le lien du menu ----

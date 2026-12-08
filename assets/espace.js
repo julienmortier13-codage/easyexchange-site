@@ -81,7 +81,7 @@
   try { const ns = $('[data-pref="nostats"]'); if (ns) ns.checked = !!localStorage.getItem('umami.disabled'); } catch (_) {}
   function contactPref(on) {
     const API = document.documentElement.dataset.rappelApi || '', n = $('.me-contact-note');
-    if (API) fetch(API, {method: 'POST', body: JSON.stringify({action: 'contact-pref', compte: s.email, accepte: on})}).catch(() => {});
+    if (API) fetch(API, {method: 'POST', body: JSON.stringify({action: 'contact-pref', compte: s.email, jeton: s.jeton || '', accepte: on})}).catch(() => {});
     if (!n) return;
     n.textContent = !API ? 'Aperçu du site : ton choix est enregistré. Il s\'appliquera à tes témoignages une fois le site en ligne.'
       : on ? 'On t\'envoie un e-mail de confirmation sur ton adresse perso : les questions reprendront dès que tu auras cliqué dessus.'

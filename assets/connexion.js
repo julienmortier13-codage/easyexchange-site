@@ -4,6 +4,7 @@
 const card = document.querySelector('.lg-card'); if (!card) return;
 const SCHOOLS = JSON.parse(card.dataset.schools || '{}'), API = card.dataset.api || '';
 const KEY = 'ee-session';
+const call = body => fetch(API, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
 const $ = (s, el = card) => el.querySelector(s), steps = [...card.querySelectorAll('.lg-step')];
 const mailF = $('[data-s="mail"]'), codeF = $('[data-s="code"]'), mail = $('#lg-mail'), boxes = [...codeF.querySelectorAll('.lg-otp input')];
 let pending = null;
@@ -27,9 +28,11 @@ mailF.addEventListener('submit', async ev => {
   if (PERSO.test(v)) return err(mailF, 'Utilise ton adresse mail d\'école, pas ton adresse perso.');
   err(mailF); const sc = schoolOf(v); if (!sc) return show('nope');
   const btn = mailF.querySelector('.lg-go'); btn.disabled = true; btn.classList.add('busy');
-  pending = { email: v, school: sc[1], domain: sc[0], code: String(Math.floor(100000 + Math.random() * 900000)) };
-  await new Promise(r => setTimeout(r, 700)); // (envoi du mail par le serveur une fois branché)
+  // Avec un serveur, c'est lui qui crée et envoie le code ; sans serveur (aperçu), le code est tiré ici et affiché.
+  pending = { email: v, school: sc[1], domain: sc[0], code: API ? '' : String(Math.floor(100000 + Math.random() * 900000)) };
+  const r = API ? await call({ action: 'code', compte: v }) : await new Promise(ok => setTimeout(() => ok({ ok: true }), 700));
   btn.disabled = false; btn.classList.remove('busy');
+  if (!r || !r.ok) return err(mailF, (r && r.error) || 'Envoi impossible pour le moment. Réessaie dans un instant.');
   codeF.querySelector('.lg-to').textContent = v;
   const demo = codeF.querySelector('.lg-demo'); demo.hidden = !!API;
   demo.innerHTML = 'Version de démonstration : ton code est <b>' + pending.code.replace(/(\d{3})/, '$1 ') + '</b>';
@@ -46,12 +49,14 @@ boxes.forEach((b, i) => {
   b.addEventListener('keydown', e => { if (e.key === 'Backspace' && !b.value && i) { boxes[i - 1].value = ''; boxes[i - 1].focus(); } });
   b.addEventListener('focus', () => b.select());
 });
-codeF.addEventListener('submit', ev => {
+codeF.addEventListener('submit', async ev => {
   ev.preventDefault(); const c = boxes.map(b => b.value).join('');
   if (c.length < 6) return err(codeF, 'Entre les 6 chiffres du code.');
-  if (!pending || c !== pending.code) { err(codeF, 'Ce code ne correspond pas. Vérifie le dernier mail reçu.'); codeF.querySelector('.lg-otp').classList.add('shake'); setTimeout(() => codeF.querySelector('.lg-otp').classList.remove('shake'), 500); return; }
+  const r = !pending ? null : API ? await call({ action: 'verifier', compte: pending.email, code: c }) : (c === pending.code ? { ok: true } : null);
+  if (!r || !r.ok) { err(codeF, (r && r.error) || 'Ce code ne correspond pas. Vérifie le dernier mail reçu.'); codeF.querySelector('.lg-otp').classList.add('shake'); setTimeout(() => codeF.querySelector('.lg-otp').classList.remove('shake'), 500); return; }
   const n = nameFrom(pending.email);
-  store.set({ email: pending.email, prenom: n.prenom, nom: n.nom, school: pending.school.n, u: pending.school.u, c: pending.school.c, at: Date.now() });
+  // jeton : la seule preuve que le serveur accepte pour agir au nom de cet étudiant (questions, rappels, réglages)
+  store.set({ email: pending.email, prenom: n.prenom, nom: n.nom, school: pending.school.n, u: pending.school.u, c: pending.school.c, at: Date.now(), jeton: r.jeton || '' });
   hello(true);
 });
 codeF.querySelector('[data-resend]').addEventListener('click', () => mailF.requestSubmit());

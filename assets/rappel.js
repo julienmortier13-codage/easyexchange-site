@@ -14,7 +14,7 @@
 
   function write(a) {
     a.maj = Date.now(); localStorage.setItem(KEY, JSON.stringify(a)); countdown();
-    if (API) fetch(API, {method: 'POST', body: JSON.stringify({action: 'rappel', email: s.email, prenom: s.prenom || '', ecole: s.school || '',
+    if (API) fetch(API, {method: 'POST', body: JSON.stringify({action: 'rappel', email: s.email, jeton: s.jeton || '', prenom: s.prenom || '', ecole: s.school || '',
       date: a.inconnue ? '' : a.date, actif: !!a.rappel && !a.inconnue && !!a.date})}).catch(() => {});
   }
 
