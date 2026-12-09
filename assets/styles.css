@@ -1429,3 +1429,8 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .ftr .grid>div:last-child li a{white-space:nowrap;overflow-wrap:normal}
 .ftr .insta{margin-top:28px}
 }
+/* menu déroulant (mobile et fenêtre réduite) : police un peu plus petite, flèche du bouton jamais écrasée */
+.drawer a{font-size:31px}
+.drawer a.btn{font-size:22px;padding:0 22px 0 26px;min-height:60px;gap:12px}
+.drawer a.btn .ar{flex:none;width:34px;height:34px}
+@media(max-width:380px){.drawer a{font-size:28px}.drawer a.btn{font-size:20px}}
