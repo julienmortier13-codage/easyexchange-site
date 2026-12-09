@@ -1419,3 +1419,13 @@ html.avc-open,html.avc-open body{overflow:hidden}
 @media(max-width:480px){.hdr .lang-btn{width:38px;padding:0;justify-content:center;font-size:0;gap:0}.lang-btn .chev{display:none}}
 /* en-tête un peu plus large que le contenu : place pour le menu de langue */
 .hdr .wrap{max-width:1440px;padding:0 max(2.5vw,20px)}
+/* pied de page mobile : contacts en pleine largeur sur une ligne, espacements resserrés */
+@media(max-width:600px){
+.ftr{padding:48px 0 28px}
+.ftr .grid{gap:28px 20px}
+.ftr ul{gap:8px}
+.ftr .grid>div:last-child{grid-column:1/-1}
+.ftr .grid>div:last-child ul{grid-template-columns:1fr 1fr;gap:10px 20px}.ftr .grid>div:last-child li:nth-child(-n+2){grid-column:1/-1}
+.ftr .grid>div:last-child li a{white-space:nowrap;overflow-wrap:normal}
+.ftr .insta{margin-top:28px}
+}
