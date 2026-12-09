@@ -1,13 +1,2 @@
-# EasyExchange : contenu public ouvert aux moteurs de recherche et aux agents IA.
-# Les espaces personnels et l'administration ne sont pas à explorer.
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /mon-espace/
-Disallow: /mes-questions/
-Disallow: /liste-de-voeux/
-Disallow: /en/mon-espace/
-Disallow: /en/mes-questions/
-Disallow: /en/liste-de-voeux/
-
-Sitemap: https://julienmortier13-codage.github.io/easyexchange-site/sitemap.xml
