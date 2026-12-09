@@ -328,3 +328,7 @@ document.addEventListener('click', e => {
   a.href = 'mailto:' + m + '?subject=' + encodeURIComponent('Une question sur ton échange (via EasyExchange)');
   b.replaceWith(a); a.focus();
 });
+
+// Menu de langue : se referme au clic ailleurs ou avec Échap
+document.addEventListener('click', e => document.querySelectorAll('details.lang-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.lang-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });

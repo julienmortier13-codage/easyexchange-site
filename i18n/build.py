@@ -164,18 +164,27 @@ def rewrite_urls(s, rel, mirrored):
         return m.group(1) + '../' + u + m.group(3)
     return URL_ATTR.sub(fix, s)
 
-LANG_BTN = re.compile(r'<a class="lang-btn"[^>]*>.*?</a>\s*', re.S)
+# Langues du menu : (code, dossier, drapeau, nom dans sa langue). Ajouter une langue = une ligne ici + son dictionnaire.
+LANGS = [('fr', '', 'fr', 'Français'), ('en', 'en/', 'gb', 'English')]
+LANG_BTN = re.compile(r'<details class="lang-menu">.*?</details>\s*|<a class="lang-btn"[^>]*>.*?</a>\s*', re.S)
 
 def switcher(s, rel, to_en):
+    # to_en=True : page française (on y est en « fr ») ; False : page anglaise
     root = re.search(r'data-root="([^"]*)"', s)
     root = root.group(1) if root else ''
+    site = root if to_en else root + '../'  # racine du site, quelle que soit la langue de la page
+    cur = 'fr' if to_en else 'en'
     url = page_url(rel)
-    if to_en:
-        a = f'<a class="lang-btn" href="{root}en/{url}" hreflang="en" lang="en" aria-label="English version" title="English version"><img src="{root}assets/flags/gb.svg" alt="" width="20" height="20">EN</a>'
-    else:
-        a = f'<a class="lang-btn" href="{root}../{url}" hreflang="fr" lang="fr" aria-label="Version française" title="Version française"><img src="{root}../assets/flags/fr.svg" alt="" width="20" height="20">FR</a>'
+    flag = lambda f: f'<img src="{site}assets/flags/{f}.svg" alt="" width="20" height="20">'
+    c = next(l for l in LANGS if l[0] == cur)
+    items = ''.join(
+        f'<li><a href="{site}{d}{url}" hreflang="{code}" lang="{code}"' + (' aria-current="true"' if code == cur else '') + f'>{flag(f)}{name}</a></li>'
+        for code, d, f, name in LANGS)
+    menu = (f'<details class="lang-menu"><summary class="lang-btn" aria-label="{"Langue : " if to_en else "Language: "}{c[3]}" title="{"Changer de langue" if to_en else "Change language"}">'
+            f'{flag(c[2])}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'
+            f'<ul>{items}</ul></details>')
     s = LANG_BTN.sub('', s)
-    return s.replace('<a class="acc-btn" ', a + '\n    <a class="acc-btn" ', 1)
+    return s.replace('<a class="acc-btn" ', menu + '\n    <a class="acc-btn" ', 1)
 
 def alternates(s, rel):
     url = page_url(rel)
