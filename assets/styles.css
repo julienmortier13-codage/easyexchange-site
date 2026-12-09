@@ -110,10 +110,9 @@ h1,h2,h3,h4{margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
 .menu-open .burger span::before{top:0;transform:rotate(45deg)}.menu-open .burger span::after{top:0;transform:rotate(-45deg)}
 .drawer{position:fixed;inset:76px 0 0;z-index:99;background:var(--paper);padding:24px max(5vw,20px);display:flex;flex-direction:column;gap:6px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
 .menu-open .drawer{opacity:1;transform:none;pointer-events:auto}
-.drawer a{font:400 38px/1.25 var(--serif);padding:8px 0;border-bottom:1px solid var(--line)}
-.drawer a.btn{margin-top:28px;font:400 27px/1 var(--serif);letter-spacing:-.01em;padding:0 28px;border-bottom:0;align-self:stretch;justify-content:space-between;min-height:68px}
-.drawer a.btn .ar{width:36px;height:36px}
-@media(max-width:1020px){.nav{display:none}.burger{display:grid}.search-btn kbd,.search-btn .t{display:none}.hdr-actions{margin-left:auto}.hdr-cta{display:none}}
+.drawer a{font:400 31px/1.25 var(--serif);padding:8px 0;border-bottom:1px solid var(--line)}
+.drawer a.btn{margin-top:28px;font:400 22px/1 var(--serif);letter-spacing:-.01em;padding:0 22px 0 26px;gap:12px;border-bottom:0;align-self:stretch;justify-content:space-between;min-height:60px}
+.drawer a.btn .ar{flex:none;width:34px;height:34px}
 @media(min-width:1181px){.drawer{display:none}}
 
 /* ---------- reveal ---------- */
@@ -1180,15 +1179,12 @@ html.avc-open,html.avc-open body{overflow:hidden}
 /* menu du haut : chaque lien garde sa taille (texte bien centré dans sa pastille) */
 .nav{gap:2px;min-width:0}
 .nav a{flex:none;padding:10px 13px;line-height:1.2}
-@media(max-width:1180px){.nav a{padding:9px 10px;font-size:14.5px}}
-@media(max-width:1100px){.nav{display:none}.burger{display:grid}.search-btn kbd,.search-btn .t{display:none}.hdr-actions{margin-left:auto}.hdr-cta{display:none}}
 .nav{flex:none}
 .search-btn{flex:none;white-space:nowrap}
-@media(max-width:1360px){.search-btn .t,.search-btn kbd{display:none}}
 .brand{flex:none}
 .hdr-actions{flex:none}.hdr-actions>*{flex:none}
 .search-btn .t,.search-btn kbd{display:none}
-@media(max-width:1180px){.nav{display:none}.burger{display:grid}.hdr-actions{margin-left:auto}.hdr-cta{display:none}}
+@media(max-width:1240px){.nav{display:none}.burger{display:grid}.hdr-actions{margin-left:auto}.hdr-cta{display:none}}
 .ftr .grid>*{min-width:0}.ftr li a{overflow-wrap:anywhere}
 /* en-tête des petits téléphones : tout tient dans la largeur, logo et photo de profil jamais coupés
    (Instagram reste accessible dans le menu) */
@@ -1295,7 +1291,7 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .fi-vig b{font-size:16px}.fi-vig p{margin:4px 0 8px;font-size:14.5px;line-height:1.5}
 .fi-vig a,.fi-links a{font-weight:700;font-size:13.5px;color:var(--blue-700)}
 .fi-ariane{display:flex;flex-direction:column;gap:6px;background:linear-gradient(135deg,#1f5796,#2f72bd);color:#fff;border-radius:18px;padding:18px 20px;text-decoration:none}
-.fi-ariane b{font-size:17px}.fi-ariane span{font-size:14px;line-height:1.5;opacity:.92}.fi-ariane em{font-style:normal;font-weight:800;margin-top:auto}
+.fi-ariane b{font-size:17px}.fi-ariane span{font-size:14px;line-height:1.5}.fi-ariane em{font-style:normal;font-weight:800;margin-top:auto}
 .fi-ariane:hover{filter:brightness(1.07)}
 .fi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .fi-cat{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -1429,8 +1425,4 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .ftr .grid>div:last-child li a{white-space:nowrap;overflow-wrap:normal}
 .ftr .insta{margin-top:28px}
 }
-/* menu déroulant (mobile et fenêtre réduite) : police un peu plus petite, flèche du bouton jamais écrasée */
-.drawer a{font-size:31px}
-.drawer a.btn{font-size:22px;padding:0 22px 0 26px;min-height:60px;gap:12px}
-.drawer a.btn .ar{flex:none;width:34px;height:34px}
 @media(max-width:380px){.drawer a{font-size:28px}.drawer a.btn{font-size:20px}}

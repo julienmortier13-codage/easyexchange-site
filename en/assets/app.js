@@ -1,3 +1,5 @@
+window.PAYS_EN = {"Afrique du Sud":"South Africa","Allemagne":"Germany","Argentine":"Argentina","Australie":"Australia","Autriche":"Austria","Belgique":"Belgium","Brésil":"Brazil","Canada":"Canada","Chili":"Chile","Chine":"China","Chypre":"Cyprus","Colombie":"Colombia","Corée du Sud":"South Korea","Croatie":"Croatia","Côte d'Ivoire":"Côte d'Ivoire","Danemark":"Denmark","Espagne":"Spain","Estonie":"Estonia","Finlande":"Finland","Grèce":"Greece","Hongrie":"Hungary","Inde":"India","Indonésie":"Indonesia","Irlande":"Ireland","Italie":"Italy","Japon":"Japan","Lettonie":"Latvia","Lituanie":"Lithuania","Malaisie":"Malaysia","Maroc":"Morocco","Mexique":"Mexico","Norvège":"Norway","Nouvelle-Zélande":"New Zealand","Pays-Bas":"Netherlands","Philippines":"Philippines","Pologne":"Poland","Portugal":"Portugal","Pérou":"Peru","Roumanie":"Romania","Royaume-Uni":"United Kingdom","République tchèque":"Czech Republic","Singapour":"Singapore","Slovénie":"Slovenia","Suisse":"Switzerland","Suède":"Sweden","Sénégal":"Senegal","Taïwan":"Taiwan","Thaïlande":"Thailand","Tunisie":"Tunisia","Turquie":"Turkey","Uruguay":"Uruguay","Vietnam":"Vietnam","Émirats arabes unis":"United Arab Emirates","États-Unis":"United States","Géorgie":"Georgia","Islande":"Iceland",
+"Afrique & Moyen-Orient":"Africa & Middle East","Amérique Latine":"Latin America","Amérique du Nord":"North America","Asie":"Asia","Europe":"Europe","Océanie":"Oceania"};
 {
 const ROOT = document.body.dataset.root || './';
 const IDX = document.body.dataset.idx === '1';
@@ -319,15 +321,6 @@ EE.avatar.apply();
   });
   window.EE.favs = {read, write, KEY}; sync();
 })();
-
-// Aperçu seulement : bouton « Écrire à » des anciens témoignages, avec une adresse fictive.
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-demo-mail]'); if (!b) return;
-  const m = b.dataset.demoMail, a = document.createElement('a');
-  a.className = 'btn btn-primary btn-sm'; a.textContent = 'Write to ' + (b.dataset.demoName || '') + ' · ' + m;
-  a.href = 'mailto:' + m + '?subject=' + encodeURIComponent('A question about your exchange (via EasyExchange)');
-  b.replaceWith(a); a.focus();
-});
 
 // Menu de langue : se referme au clic ailleurs ou avec Échap
 document.addEventListener('click', e => document.querySelectorAll('details.lang-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));

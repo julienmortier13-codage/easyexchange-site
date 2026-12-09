@@ -133,7 +133,8 @@
       const res = nonce ? await call({ op: 'verify', nonce, code: v }) : await call({ op: 'login', password: $pw.value });
       if (!res.ok) { $msg.textContent = res.error || 'Erreur.'; if (nonce && /expir|Reconnecte/.test(res.error || '')) { nonce = ''; step(false); } else $pw.select(); return; }
       if (res.step === 'code') { nonce = res.nonce; step(true); $msg.textContent = 'Code envoyé à l’adresse admin.'; return; }
-      token = res.token; nonce = ''; // jeton gardé en mémoire seulement : recharger la page déconnecte $msg.textContent = ''; $pw.value = '';
+      token = res.token; nonce = ''; // jeton gardé en mémoire seulement : recharger la page déconnecte
+      $msg.textContent = ''; $pw.value = '';
       $login.hidden = true; $main.hidden = false; load();
     } catch (e) { $msg.textContent = 'Impossible de joindre le serveur.'; }
     finally { btn.disabled = false; }

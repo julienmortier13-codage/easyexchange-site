@@ -3,8 +3,11 @@
   python3 i18n/build.py extract   -> i18n/todo.json : segments français pas encore traduits
   python3 i18n/build.py build     -> régénère tout le dossier en/ à partir de i18n/en.json
 
+  python3 i18n/build.py merge     -> ajoute les traductions de todo.json à en.json (repères vérifiés)
+  python3 i18n/build.py test      -> vérifie le découpage et le recollage des balises
+
 Le français reste la source. Après une modification du site : extract, traduire todo.json
-(ajouter les paires dans en.json), puis build. Un segment non traduit reste en français.
+(remplir les « en »), merge, puis build. Un segment non traduit reste en français.
 Dans un segment, <1>…</1> et <2/> remplacent les balises d'origine (liens, gras, icônes) :
 la traduction doit garder ces repères.
 """
@@ -273,6 +276,8 @@ def build_assets(D, out):
     for js in sorted((ROOT / 'assets').glob('*.js')):
         t = js.read_text(encoding='utf-8')
         for a, b in JS_PATHS: t = t.replace(a, b)
+        if js.name == 'app.js':  # noms de pays en anglais pour l'affichage (les favoris gardent la clé française)
+            t = 'window.PAYS_EN = ' + (I18N / 'pays-en.json').read_text(encoding='utf-8').strip() + ';\n' + t
         for pair in J.get(js.name, []):
             if pair['fr'] not in t: print('  introuvable dans', js.name, ':', pair['fr'][:60]); continue
             t = t.replace(pair['fr'], pair['en'])
@@ -288,5 +293,38 @@ def build_assets(D, out):
         else: it['c'] = pays(it['c']); it['s'] += ' ' + C.get(it['c'].split(' · ')[0], '')
     (out / 'assets' / 'search.json').write_text(json.dumps(S, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
+def merge(path=None):
+    """Ajoute les traductions d'un fichier [{fr, en}] (todo.json rempli) à en.json.
+    Refuse une traduction dont les repères <n> ne sont pas exactement ceux du français."""
+    import collections
+    reperes = lambda t: collections.Counter(re.findall(r'</?\d+/?>', t))
+    D = load(); ok, refus = 0, []
+    for it in json.loads(pathlib.Path(path or I18N / 'todo.json').read_text(encoding='utf-8')):
+        fr, en = it.get('fr', ''), (it.get('en') or '').strip()
+        if not en: continue
+        if reperes(fr) != reperes(en): refus.append(fr); continue
+        D[fr] = en; ok += 1
+    (I18N / 'en.json').write_text(json.dumps(D, ensure_ascii=False, indent=0, sort_keys=True), encoding='utf-8')
+    print(f'{ok} traductions ajoutées, {len(refus)} refusées (repères différents)')
+    for fr in refus[:20]: print('  refusé :', fr[:90])
+
+def test():
+    """Vérifie que le découpage en segments et le recollage des balises restent justes."""
+    def aller_retour(h, tr):
+        toks, segs = segments(h)
+        a, b, key, parts, lead, trail = segs[0]
+        return key, ''.join(toks[:a]) + lead + fill(tr(key), parts) + trail + ''.join(toks[b:])
+    # lien et gras gardés, numérotés dans l'ordre
+    key, out = aller_retour('<p>Va <a href="x/">ici</a> et <b>là</b>.</p>', lambda k: k.replace('Va', 'Go').replace('ici', 'here').replace(' et ', ' and ').replace('là', 'there'))
+    assert key == 'Va <1>ici</1> et <2>là</2>.', key
+    assert out == '<p>Go <a href="x/">here</a> and <b>there</b>.</p>', out
+    # balise orpheline et balise seule (br) restituées
+    key, out = aller_retour('<p>Un<br>deux</p>', lambda k: k.replace('Un', 'One').replace('deux', 'two'))
+    assert key == 'Un<1/>deux' and out == '<p>One<br>two</p>', (key, out)
+    # le bouton de langue est retiré avant traduction : il ne doit pas changer les clés
+    assert LANG_BTN.sub('', '<details class="lang-menu"><summary>x</summary></details>\n    <a>y</a>') == '<a>y</a>'
+    print('tests OK')
+
 if __name__ == '__main__':
-    {'extract': extract, 'build': build}[sys.argv[1]]()
+    cmd = {'extract': extract, 'build': build, 'merge': merge, 'test': test}[sys.argv[1]]
+    cmd(*sys.argv[2:])

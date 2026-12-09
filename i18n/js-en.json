@@ -849,14 +849,6 @@
   {
    "fr": "on ? 'Retirer des favoris' : 'Ajouter aux favoris'",
    "en": "on ? 'Remove from favourites' : 'Add to favourites'"
-  },
-  {
-   "fr": "'Écrire à '",
-   "en": "'Write to '"
-  },
-  {
-   "fr": "'Une question sur ton échange (via EasyExchange)'",
-   "en": "'A question about your exchange (via EasyExchange)'"
   }
  ],
  "live.js": [
@@ -1113,6 +1105,10 @@
   {
    "fr": "f.n + ' à la place '",
    "en": "f.n + ' at place '"
+  },
+  {
+   "fr": "f.c || ''",
+   "en": "((window.PAYS_EN || {})[f.c] || f.c || '')"
   }
  ],
  "espace.js": [
@@ -1247,6 +1243,10 @@
   {
    "fr": "'En attente' : 'Répondu'",
    "en": "'Waiting' : 'Answered'"
+  },
+  {
+   "fr": "f.c || ''",
+   "en": "((window.PAYS_EN || {})[f.c] || f.c || '')"
   }
  ],
  "questions.js": [

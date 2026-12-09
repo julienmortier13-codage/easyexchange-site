@@ -320,15 +320,6 @@ EE.avatar.apply();
   window.EE.favs = {read, write, KEY}; sync();
 })();
 
-// Aperçu seulement : bouton « Écrire à » des anciens témoignages, avec une adresse fictive.
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-demo-mail]'); if (!b) return;
-  const m = b.dataset.demoMail, a = document.createElement('a');
-  a.className = 'btn btn-primary btn-sm'; a.textContent = 'Écrire à ' + (b.dataset.demoName || '') + ' · ' + m;
-  a.href = 'mailto:' + m + '?subject=' + encodeURIComponent('Une question sur ton échange (via EasyExchange)');
-  b.replaceWith(a); a.focus();
-});
-
 // Menu de langue : se referme au clic ailleurs ou avec Échap
 document.addEventListener('click', e => document.querySelectorAll('details.lang-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.lang-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
