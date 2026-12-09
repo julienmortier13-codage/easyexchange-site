@@ -1402,3 +1402,8 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .lg-cgu{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;line-height:1.5;color:var(--ink-2);cursor:pointer}.lg-cgu input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--blue-600)}.lg-cgu a{color:var(--blue-700);text-decoration:underline;text-underline-offset:2px}
 .me-priv{font-size:13.5px;margin-top:12px}.me-priv a{color:var(--blue-700);text-decoration:underline;text-underline-offset:2px}
 .q-priv{font-size:13px;margin:8px 0 0}.q-priv a{color:var(--blue-700);text-decoration:underline}
+/* bouton de langue : pastille drapeau + code */
+.hdr .lang-btn{display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 12px 0 9px;border-radius:999px;font-size:13px;letter-spacing:.02em}
+.lang-btn img{width:20px;height:20px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+@media(max-width:480px){.hdr .lang-btn{width:auto;padding:0 9px 0 7px;gap:5px;font-size:12px}.lang-btn img{width:18px;height:18px}}
+@media(max-width:480px){.hdr .lang-btn{width:38px;padding:0;justify-content:center;font-size:0;gap:0}.lang-btn img{width:20px;height:20px}}

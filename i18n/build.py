@@ -164,16 +164,16 @@ def rewrite_urls(s, rel, mirrored):
         return m.group(1) + '../' + u + m.group(3)
     return URL_ATTR.sub(fix, s)
 
-LANG_BTN = re.compile(r'<a class="lang-btn"[^>]*>(?:EN|FR)</a>\s*')
+LANG_BTN = re.compile(r'<a class="lang-btn"[^>]*>.*?</a>\s*', re.S)
 
 def switcher(s, rel, to_en):
     root = re.search(r'data-root="([^"]*)"', s)
     root = root.group(1) if root else ''
     url = page_url(rel)
     if to_en:
-        a = f'<a class="lang-btn" href="{root}en/{url}" hreflang="en" lang="en" aria-label="English version" title="English version">EN</a>'
+        a = f'<a class="lang-btn" href="{root}en/{url}" hreflang="en" lang="en" aria-label="English version" title="English version"><img src="{root}assets/flags/gb.svg" alt="" width="20" height="20">EN</a>'
     else:
-        a = f'<a class="lang-btn" href="{root}../{url}" hreflang="fr" lang="fr" aria-label="Version française" title="Version française">FR</a>'
+        a = f'<a class="lang-btn" href="{root}../{url}" hreflang="fr" lang="fr" aria-label="Version française" title="Version française"><img src="{root}../assets/flags/fr.svg" alt="" width="20" height="20">FR</a>'
     s = LANG_BTN.sub('', s)
     return s.replace('<a class="acc-btn" ', a + '\n    <a class="acc-btn" ', 1)
 
