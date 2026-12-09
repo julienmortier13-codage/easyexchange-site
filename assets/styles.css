@@ -166,12 +166,13 @@ h1,h2,h3,h4{margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
 
 /* ---------- steps ---------- */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
-.step{position:relative;padding:32px;border-radius:var(--r);background:#fff;box-shadow:var(--shadow);overflow:hidden}
-.step .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--sky-100);color:var(--blue-700);margin-bottom:22px;transition:transform .5s var(--glide)}
+.step{position:relative;padding:32px;border-radius:var(--r);background:#fff;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+.step h3{padding-right:48px}
+.step .ic{display:grid;color:var(--blue-700);transition:transform .5s var(--glide)}
 .step:hover .ic{transform:rotate(-8deg) scale(1.08)}
 .step .ic svg{width:28px;height:28px}
-.step p{color:var(--ink-2);margin:10px 0 0}
-.step .n{position:absolute;right:22px;top:14px;font:400 72px/1 var(--serif);color:var(--sky-100)}
+.step p{grid-column:1/-1;color:var(--ink-2);margin:10px 0 0}
+.step .n{position:absolute;right:24px;top:20px;font:400 44px/1 var(--serif);color:var(--blue-600)}
 @media(max-width:860px){.steps{grid-template-columns:1fr}}
 
 /* ---------- region tabs + country cards ---------- */
