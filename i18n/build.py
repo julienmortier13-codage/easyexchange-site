@@ -190,8 +190,9 @@ def alternates(s, rel):
     url = page_url(rel)
     alt = (f'<link rel="alternate" hreflang="fr" href="{BASE}{url}"><link rel="alternate" hreflang="en" href="{BASE}en/{url}">'
            f'<link rel="alternate" hreflang="x-default" href="{BASE}{url}">')
-    s = re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">', '', s)
-    return re.sub(r'(<link rel="canonical" href="[^"]*">)', lambda m: m.group(1) + '\n' + alt, s, count=1)
+    # retire aussi les sauts de ligne autour : sinon chaque reconstruction ajoutait une ligne vide
+    s = re.sub(r'\n*(?:<link rel="alternate" hreflang="[^"]*" href="[^"]*">)+\n*', '', s)
+    return re.sub(r'(<link rel="canonical" href="[^"]*">)', lambda m: m.group(1) + '\n' + alt + '\n', s, count=1)
 
 def translate_page(s, rel, D, mirrored, miss):
     toks, segs = segments(s)
