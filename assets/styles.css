@@ -1406,7 +1406,7 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .lang-menu{position:relative;flex:none}
 .lang-menu summary{list-style:none;cursor:pointer}
 .lang-menu summary::-webkit-details-marker{display:none}
-.hdr .lang-btn{display:inline-flex;align-items:center;gap:4px;width:auto;padding:0 8px 0 10px;border-radius:999px;font-size:13px;letter-spacing:.02em}
+.hdr .lang-btn{display:inline-flex;align-items:center;gap:5px;width:auto;padding:0 9px 0 9px;border-radius:999px;font-size:13px;letter-spacing:.02em}
 .lang-btn img,.lang-menu li img{width:20px;height:20px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.08);flex:none}
 .lang-btn .chev{width:14px;height:14px;transition:transform .2s}
 .lang-menu[open] .chev{transform:rotate(180deg)}
@@ -1417,3 +1417,5 @@ html.avc-open,html.avc-open body{overflow:hidden}
 .lang-menu li a[aria-current]{color:var(--blue-700)}
 .lang-menu li a[aria-current]::after{content:"✓";margin-left:auto;font-weight:800}
 @media(max-width:480px){.hdr .lang-btn{width:38px;padding:0;justify-content:center;font-size:0;gap:0}.lang-btn .chev{display:none}}
+/* en-tête un peu plus large que le contenu : place pour le menu de langue */
+.hdr .wrap{max-width:1440px;padding:0 max(2.5vw,20px)}

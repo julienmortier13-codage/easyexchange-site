@@ -181,7 +181,7 @@ def switcher(s, rel, to_en):
         f'<li><a href="{site}{d}{url}" hreflang="{code}" lang="{code}"' + (' aria-current="true"' if code == cur else '') + f'>{flag(f)}{name}</a></li>'
         for code, d, f, name in LANGS)
     menu = (f'<details class="lang-menu"><summary class="lang-btn" aria-label="{"Langue : " if to_en else "Language: "}{c[3]}" title="{"Changer de langue" if to_en else "Change language"}">'
-            f'{flag(c[2])}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'
+            f'{flag(c[2])}{cur.upper()}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'
             f'<ul>{items}</ul></details>')
     s = LANG_BTN.sub('', s)
     return s.replace('<a class="acc-btn" ', menu + '\n    <a class="acc-btn" ', 1)
@@ -234,6 +234,16 @@ def tools_data_en(js):
     for v in d['PAYS'].values(): v['disp'] = C.get(v['disp'], v['disp'])
     return json.dumps(d, ensure_ascii=False, separators=(',', ':'))
 
+ASSET_REF = re.compile(r'(assets/[\w-]+\.(?:css|js))(?:\?v=\w+)?"')
+
+def asset_version():
+    # empreinte des styles/scripts : change à chaque modification, pour que les navigateurs ne gardent pas l'ancienne version en cache
+    import hashlib
+    h = hashlib.sha1()
+    for f in sorted((ROOT / 'assets').glob('*.css')) + sorted((ROOT / 'assets').glob('*.js')) + [I18N / 'js-en.json']:
+        if f.exists(): h.update(f.read_bytes())
+    return h.hexdigest()[:8]
+
 def build():
     D = load()
     P = list(pages())
@@ -241,9 +251,10 @@ def build():
     out = ROOT / 'en'
     if out.exists(): shutil.rmtree(out)
     miss = {}
+    v = asset_version()
     for rel, s in P:
-        # page française : liens hreflang + bouton EN (idempotent)
-        fr = switcher(alternates(s, rel), rel, True)
+        # page française : liens hreflang + menu de langue + version des styles/scripts (idempotent)
+        fr = ASSET_REF.sub(lambda m: f'{m.group(1)}?v={v}"', switcher(alternates(s, rel), rel, True))
         if fr != s: (ROOT / rel).write_text(fr, encoding='utf-8')
         en = translate_page(LANG_BTN.sub('', fr), rel, D, mirrored, miss)  # sans le bouton : les segments restent ceux du dictionnaire
         en = TOOLS_DATA.sub(lambda m: m.group(1) + tools_data_en(m.group(2)) + m.group(3), en)
